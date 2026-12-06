@@ -68,16 +68,33 @@ isPremiumEnabled / hasIsPremiumEnabled / p_reloadVIPStatus / fetchShortVipStatus
 
 ## 三、远程更新
 
-`ui/update/UpdateChecker.kt`：
+`ui/update/UpdateChecker.kt`，双通道互为兜底（GitHub 匿名 API 有 60 次/小时/IP 限制，实测会命中 403）：
 
-- **检查**：`GET https://api.github.com/repos/q825818504/icost-android/releases/latest`
-- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName` 按数字段比较，新则提示
-- **展示**：设置页 → `更新` → `检查更新`，显示版本号、更新说明、`下载并安装`
-- **下载**：系统 `DownloadManager` 落盘到 `Android/data/com.icost.android/files/Download/updates/`
-- **安装**：`FileProvider` + `ACTION_VIEW`（`REQUEST_INSTALL_PACKAGES` 权限），系统安装器接管
-- 失败回退：设置页可直接跳转 Release 页面
+| 通道 | 请求 | 拿到什么 |
+|---|---|---|
+| 1 · API | `GET https://api.github.com/repos/q825818504/icost-android/releases/latest` | tag + 更新说明 + asset 名称/大小/下载地址 |
+| 2 · 免 API | `GET /releases/latest` 不跟随重定向，读 `Location` 取 tag | 版本号 |
+| 2b · 免 API | `GET /releases/expanded_assets/{tag}` 正则抓 `.apk` 链接 | 下载地址 |
+
+API 返回非 2xx 或超时 → 自动降级到通道 2，不会因为速率限制而检查失败。
+
+- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.2-android`）按数字段比较，大则提示更新
+- **展示**：设置 → `更新` → `检查更新`；显示新版本号、更新说明、`下载并安装`
+- **下载**：系统 `DownloadManager` → `Android/data/com.icost.android/files/Download/updates/`
+- **安装**：`FileProvider` + `ACTION_VIEW` 调起系统安装器（需 `REQUEST_INSTALL_PACKAGES`）
+- **降级**：下载失败时提示前往 Release 页面手动下载
 
 权限：`INTERNET`、`ACCESS_NETWORK_STATE`、`REQUEST_INSTALL_PACKAGES`。
+
+发布新版本时（发版流程）：
+
+```bash
+# 1. 改 app/build.gradle.kts 的 versionCode / versionName
+# 2. 构建并签名
+gradle assembleRelease
+# 3. 打 tag 并创建 Release，把 APK 作为 asset 上传到同名 tag
+#    App 端下次检查就能看到更新
+```
 
 ## 四、从 IPA 抽出来的真实数据
 

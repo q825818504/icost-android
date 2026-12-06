@@ -17,19 +17,22 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * 远程更新：从 GitHub Releases 检查 / 下载 / 安装新版本。
+ * 远程更新：GitHub Releases。
  *
- * - 检查：GET https://api.github.com/repos/{owner}/{repo}/releases/latest
- * - 比较：tag_name 形如 v4.7.2.1，按段比较
- * - 下载：DownloadManager 落盘到 app 外部私有目录
- * - 安装：FileProvider + ACTION_VIEW（需 REQUEST_INSTALL_PACKAGES）
+ * 两条通道，互为兜底（GitHub 匿名 API 有 60 次/小时/IP 限制，实测会命中 403）：
+ *   1) API   : GET /repos/{owner}/{repo}/releases/latest         （带 asset 元数据）
+ *   2) 免 API: GET /releases/latest 跟随 302 取 tag              （只拿版本号）
+ *              GET /releases/expanded_assets/{tag} 抓 .apk 链接   （拿下载地址）
+ *
+ * 下载：DownloadManager → 外部私有目录 → FileProvider → 系统安装器
  */
 object UpdateChecker {
 
     const val OWNER = "q825818504"
     const val REPO = "icost-android"
+    private const val BASE = "https://github.com/$OWNER/$REPO"
     private const val API = "https://api.github.com/repos/$OWNER/$REPO/releases/latest"
-    private const val PAGE = "https://github.com/$OWNER/$REPO"
+    private const val UA = "iCost-Android"
 
     data class ReleaseInfo(
         val tag: String,
@@ -40,6 +43,7 @@ object UpdateChecker {
         val sizeBytes: Long,
         val publishedAt: String,
         val htmlUrl: String,
+        val fromFallback: Boolean = false,
     )
 
     data class CheckResult(
@@ -49,64 +53,114 @@ object UpdateChecker {
         val error: String? = null,
     )
 
-    /** 当前版本号（与 build.gradle 的 versionName 对齐） */
-    fun currentVersion(): String = BuildConfigVersion.VERSION_NAME
+    fun currentVersion(): String = com.icost.android.BuildConfig.VERSION_NAME
 
-    private object BuildConfigVersion {
-        const val VERSION_NAME = com.icost.android.BuildConfig.VERSION_NAME
+    /** 在线检查（协程中调用）。先 API，失败自动走免 API 通道。 */
+    suspend fun check(): CheckResult = withContext(Dispatchers.IO) {
+        val cur = currentVersion()
+
+        // ---- 通道 1：GitHub API ----
+        val apiResult = runCatching { checkViaApi(cur) }.getOrNull()
+        if (apiResult != null) return@withContext apiResult
+
+        // ---- 通道 2：免 API（跟随 302 + 抓资产页）----
+        val tag = runCatching { latestTagViaRedirect() }.getOrNull()
+            ?: return@withContext CheckResult(false, cur, null, "无法连接 GitHub（可能是网络或速率限制）")
+
+        val apkUrl = runCatching { scrapeApkUrl(tag) }.getOrNull()
+            ?: "$BASE/releases/download/$tag/iCost-4.7.2-android-unlocked.apk"
+
+        val info = ReleaseInfo(
+            tag = tag,
+            name = "iCost $tag",
+            notes = "",
+            apkUrl = apkUrl,
+            apkName = apkUrl.substringAfterLast("/"),
+            sizeBytes = 0L,
+            publishedAt = "",
+            htmlUrl = "$BASE/releases/tag/$tag",
+            fromFallback = true,
+        )
+        val newer = compareVersion(tag, cur) > 0
+        CheckResult(newer, cur, info, null)
     }
 
-    /** 在线检查最新 Release（协程中调用） */
-    suspend fun check(includePrerelease: Boolean = false): CheckResult = withContext(Dispatchers.IO) {
-        val cur = currentVersion()
-        try {
-            val conn = (URL(if (includePrerelease) "https://api.github.com/repos/$OWNER/$REPO/releases" else API)
-                .openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15000
-                readTimeout = 20000
-                setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "iCost-Android/$cur")
-            }
-            val code = conn.responseCode
-            if (code !in 200..299) {
-                return@withContext CheckResult(false, cur, null, "GitHub 返回 HTTP $code")
-            }
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
+    private fun checkViaApi(cur: String): CheckResult? {
+        val conn = (URL(API).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 20000
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("User-Agent", "$UA/$cur")
+        }
+        val code = conn.responseCode
+        if (code !in 200..299) {
             conn.disconnect()
+            return null
+        }
+        val text = conn.inputStream.bufferedReader().use { it.readText() }
+        conn.disconnect()
+        val obj = JSONObject(text)
+        val tag = obj.optString("tag_name", "")
+        if (tag.isBlank()) return null
 
-            val obj: JSONObject = if (includePrerelease) {
-                val arr = org.json.JSONArray(text)
-                if (arr.length() == 0) return@withContext CheckResult(false, cur, null, "暂无发布版本")
-                arr.getJSONObject(0)
-            } else JSONObject(text)
-
-            val tag = obj.optString("tag_name", "")
-            val name = obj.optString("name", tag)
-            val notes = obj.optString("body", "")
-            val published = obj.optString("published_at", "")
-            val html = obj.optString("html_url", PAGE)
-            val assets = obj.optJSONArray("assets")
-            var apkUrl = ""
-            var apkName = "icost-update.apk"
-            var size = 0L
-            if (assets != null) {
-                for (i in 0 until assets.length()) {
-                    val a = assets.getJSONObject(i)
-                    val n = a.optString("name", "")
-                    if (n.endsWith(".apk", true)) {
-                        apkUrl = a.optString("browser_download_url", "")
-                        apkName = n
-                        size = a.optLong("size", 0)
-                        break
-                    }
+        var apkUrl = ""
+        var apkName = "icost-update.apk"
+        var size = 0L
+        val assets = obj.optJSONArray("assets")
+        if (assets != null) {
+            for (i in 0 until assets.length()) {
+                val a = assets.getJSONObject(i)
+                val n = a.optString("name", "")
+                if (n.endsWith(".apk", true)) {
+                    apkUrl = a.optString("browser_download_url", "")
+                    apkName = n
+                    size = a.optLong("size", 0)
+                    break
                 }
             }
-            val info = ReleaseInfo(tag, name, notes, apkUrl, apkName, size, published, html)
-            val newer = compareVersion(tag, cur) > 0 && apkUrl.isNotBlank()
-            CheckResult(newer, cur, info, null)
-        } catch (e: Exception) {
-            CheckResult(false, cur, null, e.message ?: e.javaClass.simpleName)
         }
+        val info = ReleaseInfo(
+            tag = tag,
+            name = obj.optString("name", tag),
+            notes = obj.optString("body", ""),
+            apkUrl = apkUrl,
+            apkName = apkName,
+            sizeBytes = size,
+            publishedAt = obj.optString("published_at", ""),
+            htmlUrl = obj.optString("html_url", "$BASE/releases/tag/$tag"),
+        )
+        return CheckResult(compareVersion(tag, cur) > 0 && apkUrl.isNotBlank(), cur, info, null)
+    }
+
+    /** 免 API：GET /releases/latest 不跟随重定向，从 Location 取 tag */
+    private fun latestTagViaRedirect(): String? {
+        val conn = (URL("$BASE/releases/latest").openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            connectTimeout = 12000
+            readTimeout = 15000
+            setRequestProperty("User-Agent", UA)
+        }
+        val code = conn.responseCode
+        val loc = conn.getHeaderField("Location")
+        conn.disconnect()
+        if (code !in 300..399 || loc.isNullOrBlank()) return null
+        val tag = loc.substringAfterLast("/tag/").trim()
+        return tag.ifBlank { null }
+    }
+
+    /** 免 API：从资产列表片段里抓 .apk 下载地址 */
+    private fun scrapeApkUrl(tag: String): String? {
+        val url = "$BASE/releases/expanded_assets/$tag"
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 12000
+            readTimeout = 20000
+            setRequestProperty("User-Agent", UA)
+        }
+        if (conn.responseCode !in 200..299) { conn.disconnect(); return null }
+        val html = conn.inputStream.bufferedReader().use { it.readText() }
+        conn.disconnect()
+        val m = Regex("/$OWNER/$REPO/releases/download/[^\"'<>\\s]+\\.apk").find(html)
+        return m?.value?.let { "https://github.com$it" }
     }
 
     /** 版本比较：v4.7.2.1 vs 4.7.2-android → 按数字段比较 */
@@ -143,30 +197,28 @@ object UpdateChecker {
         }
         val id = dm.enqueue(req)
 
-        // 注册一次性完成广播
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
                 if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) == id) {
                     runCatching { ctx.unregisterReceiver(this) }
-                    if (target.exists()) {
+                    if (target.exists() && target.length() > 1024) {
                         install(ctx, target)
                         onDone("下载完成，正在安装")
                     } else {
-                        onDone("下载失败")
+                        onDone("下载失败，请到 Release 页面手动下载")
                     }
                 }
             }
         }
+        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-                Context.RECEIVER_NOT_EXPORTED)
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
-            context.registerReceiver(receiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE))
+            context.registerReceiver(receiver, filter)
         }
     }
 
-    /** 触发系统安装器 */
     fun install(context: Context, apk: File) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -177,7 +229,7 @@ object UpdateChecker {
         context.startActivity(intent)
     }
 
-    fun openReleasePage(context: Context, url: String = PAGE) {
+    fun openReleasePage(context: Context, url: String = BASE) {
         runCatching {
             context.startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
