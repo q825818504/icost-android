@@ -3,7 +3,6 @@ package com.icost.android.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,23 +19,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShowChart
-import androidx.compose.material.icons.outlined.Wallet
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -57,6 +58,8 @@ import com.icost.android.AppVm
 import com.icost.android.data.Bill
 import com.icost.android.ui.assets.AssetsScreen
 import com.icost.android.ui.bills.SearchScreen
+import com.icost.android.ui.components.IosBottomBar
+import com.icost.android.ui.components.IosTabItem
 import com.icost.android.ui.home.HomeScreen
 import com.icost.android.ui.manage.AccountScreen
 import com.icost.android.ui.manage.BudgetScreen
@@ -64,6 +67,7 @@ import com.icost.android.ui.manage.CategoryScreen
 import com.icost.android.ui.manage.LedgerScreen
 import com.icost.android.ui.manage.RecurringScreen
 import com.icost.android.ui.manage.TagScreen
+import com.icost.android.ui.mine.MineHubScreen
 import com.icost.android.ui.record.RecordScreen
 import com.icost.android.ui.savings.SavingsScreen
 import com.icost.android.ui.settings.AboutScreen
@@ -72,19 +76,12 @@ import com.icost.android.ui.settings.SettingsScreen
 import com.icost.android.ui.stats.StatsScreen
 import kotlinx.coroutines.launch
 
-/** 主区域页面（从侧边抽屉进入） */
-sealed interface Route {
-    object Home : Route
-    object Stats : Route
-    object Assets : Route
-    object Savings : Route
-    object Budget : Route
-    object Search : Route
-}
-
-/** 全屏覆盖层 */
+/** 全屏覆盖层（从各 Tab 或抽屉进入） */
 sealed interface Layer {
     data class Record(val edit: Bill? = null) : Layer
+    object Budgets : Layer
+    object Savings : Layer
+    object Search : Layer
     object Ledgers : Layer
     object Accounts : Layer
     object Categories : Layer
@@ -94,6 +91,13 @@ sealed interface Layer {
     object Export : Layer
     object About : Layer
 }
+
+private val mainTabs = listOf(
+    IosTabItem("ledger", "账本", Icons.Outlined.Article),
+    IosTabItem("asset", "资产", Icons.Outlined.AccountBalanceWallet),
+    IosTabItem("stats", "统计", Icons.Outlined.ShowChart),
+    IosTabItem("mine", "我的", Icons.Outlined.Person),
+)
 
 @Composable
 fun AppRoot(vm: AppVm) {
@@ -105,7 +109,7 @@ fun AppRoot(vm: AppVm) {
         return
     }
 
-    var route by remember { mutableStateOf<Route>(Route.Home) }
+    var tab by remember { mutableStateOf(0) }
     var layer by remember { mutableStateOf<Layer?>(null) }
     var calendarOpen by remember { mutableStateOf(false) }
 
@@ -113,48 +117,53 @@ fun AppRoot(vm: AppVm) {
     val scope = rememberCoroutineScope()
 
     BackHandler(enabled = layer != null) { layer = null }
-    BackHandler(enabled = layer == null && route != Route.Home) { route = Route.Home }
+    BackHandler(enabled = layer == null && tab != 0) { tab = 0 }
+    BackHandler(enabled = layer == null && tab == 0 && calendarOpen) { calendarOpen = false }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
             DrawerContent(
                 vm = vm,
-                current = route,
-                onPick = { r ->
-                    route = r
-                    scope.launch { drawerState.close() }
-                },
-                onOpenLayer = { l ->
-                    layer = l
-                    scope.launch { drawerState.close() }
-                },
+                onPickTab = { i -> tab = i; scope.launch { drawerState.close() } },
+                onOpenLayer = { l -> layer = l; scope.launch { drawerState.close() } },
             )
         },
     ) {
-        Box(Modifier.fillMaxSize()) {
-            when (route) {
-                Route.Home -> HomeScreen(
-                    vm = vm,
-                    onOpenDrawer = { scope.launch { drawerState.open() } },
-                    onOpenRecord = { layer = Layer.Record() },
-                    onOpenSearch = { route = Route.Search },
-                    onOpenCalendar = { calendarOpen = true },
-                    onEditBill = { layer = Layer.Record(it) },
-                )
-                Route.Stats -> StatsScreen(vm, onBack = { route = Route.Home })
-                Route.Assets -> AssetsScreen(
-                    vm,
-                    onBack = { route = Route.Home },
-                    onOpenAccounts = { layer = Layer.Accounts },
-                )
-                Route.Savings -> SavingsScreen(vm, onBack = { route = Route.Home })
-                Route.Budget -> BudgetScreen(vm, onBack = { route = Route.Home })
-                Route.Search -> SearchScreen(
-                    vm,
-                    onBack = { route = Route.Home },
-                    onEdit = { layer = Layer.Record(it) },
-                )
+        Scaffold(
+            containerColor = if (com.icost.android.ui.theme.LocalIcoColors.current.isDark)
+                Color.Black else Color.White,
+            bottomBar = {
+                IosBottomBar(mainTabs, tab) { tab = it }
+            },
+        ) { pad ->
+            Box(Modifier.fillMaxSize().padding(pad)) {
+                when (tab) {
+                    0 -> HomeScreen(
+                        vm = vm,
+                        onOpenDrawer = { scope.launch { drawerState.open() } },
+                        onOpenRecord = { layer = Layer.Record() },
+                        onOpenSearch = { layer = Layer.Search },
+                        onOpenCalendar = { calendarOpen = true },
+                        onEditBill = { layer = Layer.Record(it) },
+                    )
+                    1 -> AssetsScreen(vm, onOpenAccounts = { layer = Layer.Accounts })
+                    2 -> StatsScreen(vm)
+                    else -> MineHubScreen(
+                        vm = vm,
+                        onOpenBudgets = { layer = Layer.Budgets },
+                        onOpenSavings = { layer = Layer.Savings },
+                        onOpenSearch = { layer = Layer.Search },
+                        onOpenAccounts = { layer = Layer.Accounts },
+                        onOpenCategories = { layer = Layer.Categories },
+                        onOpenTags = { layer = Layer.Tags },
+                        onOpenRecurring = { layer = Layer.Recurring },
+                        onOpenLedgers = { layer = Layer.Ledgers },
+                        onOpenExport = { layer = Layer.Export },
+                        onOpenSettings = { layer = Layer.Settings },
+                        onOpenAbout = { layer = Layer.About },
+                    )
+                }
             }
         }
     }
@@ -166,6 +175,9 @@ fun AppRoot(vm: AppVm) {
     when (val l = layer) {
         null -> Unit
         is Layer.Record -> RecordScreen(vm, l.edit, onClose = { layer = null })
+        Layer.Budgets -> BudgetScreen(vm, onBack = { layer = null })
+        Layer.Savings -> SavingsScreen(vm, onBack = { layer = null })
+        Layer.Search -> SearchScreen(vm, onBack = { layer = null }, onEdit = { layer = Layer.Record(it) })
         Layer.Ledgers -> LedgerScreen(vm, onClose = { layer = null })
         Layer.Accounts -> AccountScreen(vm, onClose = { layer = null })
         Layer.Categories -> CategoryScreen(vm, onClose = { layer = null })
@@ -185,20 +197,19 @@ fun AppRoot(vm: AppVm) {
 @Composable
 private fun DrawerContent(
     vm: AppVm,
-    current: Route,
-    onPick: (Route) -> Unit,
+    onPickTab: (Int) -> Unit,
     onOpenLayer: (Layer) -> Unit,
 ) {
     val sem = com.icost.android.ui.theme.LocalIcoColors.current
     ModalDrawerSheet(
         drawerContainerColor = if (sem.isDark) Color(0xFF1C1C1E) else Color.White,
-        modifier = Modifier.width(288.dp),
+        modifier = Modifier.width(286.dp),
     ) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 10.dp).verticalScroll(rememberScrollState()),
         ) {
-            Spacer(Modifier.height(48.dp))
-            // 账本切换
+            Spacer(Modifier.height(46.dp))
+            // 当前账本卡片
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                     .clickable { onOpenLayer(Layer.Ledgers) }
@@ -217,29 +228,52 @@ private fun DrawerContent(
                 Column(Modifier.weight(1f)) {
                     Text(vm.currentLedger?.name ?: "账本", fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold)
-                    Text("共 ${vm.ledgers.size} 个账本", fontSize = 11.sp, color = sem.textSecondary)
+                    Text("${vm.ledgers.size} 个账本 · 点击切换", fontSize = 11.sp,
+                        color = sem.textSecondary)
                 }
             }
 
-            DrawerGroupTitle("记账")
-            DrawerItem("账本明细", Icons.Outlined.Wallet, current == Route.Home) { onPick(Route.Home) }
-            DrawerItem("统计", Icons.Outlined.ShowChart, current == Route.Stats) { onPick(Route.Stats) }
-            DrawerItem("资产", Icons.Outlined.AccountBalanceWallet, current == Route.Assets) { onPick(Route.Assets) }
-            DrawerItem("预算", Icons.Outlined.PieChart, current == Route.Budget) { onPick(Route.Budget) }
-            DrawerItem("存钱计划", Icons.Outlined.Savings, current == Route.Savings) { onPick(Route.Savings) }
-            DrawerItem("账单搜索", Icons.Outlined.Search, current == Route.Search) { onPick(Route.Search) }
+            // 账本列表（直接切换）
+            vm.ledgers.forEach { l ->
+                val on = l.id == vm.currentLedger?.id
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+                        .background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent)
+                        .clickable { vm.setLedger(l.id); onOpenLayer(Layer.Ledgers) }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(6.dp).clip(CircleShape)
+                            .background(if (on) MaterialTheme.colorScheme.primary else sem.textTertiary)
+                    )
+                    Spacer(Modifier.width(9.dp))
+                    Text(
+                        l.name, fontSize = 14.sp, modifier = Modifier.weight(1f),
+                        color = if (on) MaterialTheme.colorScheme.primary else sem.textPrimary,
+                    )
+                    if (on) Icon(Icons.Outlined.Check, null,
+                        tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                }
+            }
 
-            DrawerGroupTitle("管理")
-            DrawerItem("账户管理", Icons.Outlined.AccountBalanceWallet, false) { onOpenLayer(Layer.Accounts) }
-            DrawerItem("分类管理", Icons.Outlined.Category, false) { onOpenLayer(Layer.Categories) }
-            DrawerItem("标签管理", Icons.Outlined.Label, false) { onOpenLayer(Layer.Tags) }
-            DrawerItem("周期记账", Icons.Outlined.Repeat, false) { onOpenLayer(Layer.Recurring) }
-            DrawerItem("账本管理", Icons.Outlined.MenuBook, false) { onOpenLayer(Layer.Ledgers) }
+            DrawerGroupTitle("主要板块")
+            DrawerItem("账本", Icons.Outlined.Article) { onPickTab(0) }
+            DrawerItem("资产", Icons.Outlined.AccountBalanceWallet) { onPickTab(1) }
+            DrawerItem("统计", Icons.Outlined.ShowChart) { onPickTab(2) }
+            DrawerItem("我的", Icons.Outlined.Person) { onPickTab(3) }
 
-            DrawerGroupTitle("其他")
-            DrawerItem("设置", Icons.Outlined.Settings, false) { onOpenLayer(Layer.Settings) }
-            DrawerItem("关于", Icons.Outlined.Info, false) { onOpenLayer(Layer.About) }
-            Spacer(Modifier.height(40.dp))
+            DrawerGroupTitle("更多功能")
+            DrawerItem("预算", Icons.Outlined.PieChart) { onOpenLayer(Layer.Budgets) }
+            DrawerItem("存钱计划", Icons.Outlined.Savings) { onOpenLayer(Layer.Savings) }
+            DrawerItem("账单搜索", Icons.Outlined.Search) { onOpenLayer(Layer.Search) }
+            DrawerItem("账户管理", Icons.Outlined.AccountBalanceWallet) { onOpenLayer(Layer.Accounts) }
+            DrawerItem("分类管理", Icons.Outlined.Category) { onOpenLayer(Layer.Categories) }
+            DrawerItem("标签管理", Icons.Outlined.Label) { onOpenLayer(Layer.Tags) }
+            DrawerItem("周期记账", Icons.Outlined.Repeat) { onOpenLayer(Layer.Recurring) }
+            DrawerItem("设置", Icons.Outlined.Settings) { onOpenLayer(Layer.Settings) }
+            DrawerItem("关于", Icons.Outlined.Info) { onOpenLayer(Layer.About) }
+            Spacer(Modifier.height(36.dp))
         }
     }
 }
@@ -254,27 +288,16 @@ private fun DrawerGroupTitle(text: String) {
 }
 
 @Composable
-private fun DrawerItem(label: String, icon: ImageVector, active: Boolean, onClick: () -> Unit) {
-    val primary = MaterialTheme.colorScheme.primary
+private fun DrawerItem(label: String, icon: ImageVector, onClick: () -> Unit) {
     val sem = com.icost.android.ui.theme.LocalIcoColors.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-            .background(if (active) primary.copy(alpha = 0.12f) else Color.Transparent)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
             .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 11.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = if (active) primary else sem.textPrimary,
-            modifier = Modifier.size(19.dp))
+        Icon(icon, null, tint = sem.textPrimary, modifier = Modifier.size(19.dp))
         Spacer(Modifier.width(12.dp))
-        Text(
-            label, fontSize = 15.sp,
-            color = if (active) primary else sem.textPrimary,
-            fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
-            modifier = Modifier.weight(1f),
-        )
-        if (active) {
-            Icon(Icons.Outlined.Check, null, tint = primary, modifier = Modifier.size(15.dp))
-        }
+        Text(label, fontSize = 15.sp, color = sem.textPrimary)
     }
 }

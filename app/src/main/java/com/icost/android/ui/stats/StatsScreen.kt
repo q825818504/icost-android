@@ -52,7 +52,6 @@ import com.icost.android.AppVm
 import com.icost.android.data.RecordType
 import com.icost.android.ui.Currencies
 import com.icost.android.ui.components.IosAvatar
-import com.icost.android.ui.components.IosBackTitle
 import com.icost.android.ui.components.IosCircleIcon
 import com.icost.android.ui.components.IosSegmented
 import com.icost.android.ui.theme.LocalIcoColors
@@ -78,7 +77,7 @@ import kotlin.math.sin
  * └───────────────────────────────┘
  */
 @Composable
-fun StatsScreen(vm: AppVm, onBack: () -> Unit) {
+fun StatsScreen(vm: AppVm) {
     val sem = LocalIcoColors.current
     val symbol = Currencies.symbol(vm.settings.currency)
     var type by remember { mutableStateOf(RecordType.EXPENSE) }
@@ -106,7 +105,7 @@ fun StatsScreen(vm: AppVm, onBack: () -> Unit) {
             ) {
                 Text("统计", fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
                 Spacer(Modifier.weight(1f))
-                IosAvatar(30) { onBack() }
+                IosAvatar(30) { }
             }
         }
 
@@ -246,7 +245,7 @@ fun StatsScreen(vm: AppVm, onBack: () -> Unit) {
         item {
             Spacer(Modifier.height(16.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                IosBackTitle("返回账本", onBack)
+                Spacer(Modifier.height(1.dp))
             }
         }
     }

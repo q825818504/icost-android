@@ -173,11 +173,13 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.height(8.dp))
                     Row {
-                        Text("总收入 ", fontSize = 12.sp, color = sem.textSecondary)
+                        Text("总收入", fontSize = 12.sp, color = sem.textSecondary)
+                        Spacer(Modifier.width(4.dp))
                         Text(symbol + Fmt.money(vm.income, 2), fontSize = 12.sp,
                             color = sem.textPrimary, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.width(18.dp))
-                        Text("结余 ", fontSize = 12.sp, color = sem.textSecondary)
+                        Text("结余", fontSize = 12.sp, color = sem.textSecondary)
+                        Spacer(Modifier.width(4.dp))
                         Text(
                             symbol + Fmt.money(vm.income - vm.expense, 2),
                             fontSize = 12.sp, fontWeight = FontWeight.Medium,

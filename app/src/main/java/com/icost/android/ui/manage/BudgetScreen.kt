@@ -139,10 +139,12 @@ fun BudgetScreen(vm: AppVm, onBack: () -> Unit) {
                 }
                 Spacer(Modifier.height(8.dp))
                 Row {
-                    Text("已用 ", fontSize = 11.sp, color = sem.textSecondary)
+                    Text("已用", fontSize = 11.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(4.dp))
                     Text(symbol + Fmt.money(spentAll, 2), fontSize = 11.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.width(18.dp))
-                    Text("可用 ", fontSize = 11.sp, color = sem.textSecondary)
+                    Text("可用", fontSize = 11.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         symbol + Fmt.money((totalBudget - spentAll).coerceAtLeast(0.0), 2),
                         fontSize = 11.sp, fontWeight = FontWeight.Medium,
@@ -192,13 +194,15 @@ fun BudgetScreen(vm: AppVm, onBack: () -> Unit) {
                     IosProgress(ratio, if (spent > amount && amount > 0) sem.expense else Color(0xFFFF9500), 5)
                     Spacer(Modifier.height(6.dp))
                     Row {
-                        Text("预算 ", fontSize = 10.5.sp, color = sem.textSecondary)
+                        Text("预算", fontSize = 10.5.sp, color = sem.textSecondary)
+                        Spacer(Modifier.width(3.dp))
                         Text(
                             if (amount > 0) Fmt.money(amount, 2) else "未设置",
                             fontSize = 10.5.sp, color = sem.textSecondary,
                         )
                         Spacer(Modifier.width(10.dp))
-                        Text("支出 ", fontSize = 10.5.sp, color = sem.textSecondary)
+                        Text("支出", fontSize = 10.5.sp, color = sem.textSecondary)
+                        Spacer(Modifier.width(3.dp))
                         Text(Fmt.money(spent, 2), fontSize = 10.5.sp, color = sem.textSecondary)
                     }
                 }

@@ -45,7 +45,6 @@ import com.icost.android.data.AccountType
 import com.icost.android.ui.Currencies
 import com.icost.android.ui.IconLib
 import com.icost.android.ui.components.IosAvatar
-import com.icost.android.ui.components.IosBackTitle
 import com.icost.android.ui.components.IosCircleIcon
 import com.icost.android.ui.theme.LocalIcoColors
 import com.icost.android.util.Fmt
@@ -62,7 +61,6 @@ import com.icost.android.util.Fmt
 @Composable
 fun AssetsScreen(
     vm: AppVm,
-    onBack: () -> Unit,
     onOpenAccounts: () -> Unit,
 ) {
     val sem = LocalIcoColors.current
@@ -133,10 +131,12 @@ fun AssetsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row {
-                    Text("总资产 ", fontSize = 12.sp, color = sem.textSecondary)
+                    Text("总资产", fontSize = 12.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(4.dp))
                     Text(amount(totalAsset), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.width(16.dp))
-                    Text("总负债 ", fontSize = 12.sp, color = sem.textSecondary)
+                    Text("总负债", fontSize = 12.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         amount(totalDebt), fontSize = 12.sp, fontWeight = FontWeight.Medium,
                         color = if (totalDebt > 0) sem.expense else sem.textPrimary,
@@ -187,7 +187,7 @@ fun AssetsScreen(
         item {
             Spacer(Modifier.height(16.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                IosBackTitle("返回账本", onBack)
+                Spacer(Modifier.height(1.dp))
             }
         }
     }

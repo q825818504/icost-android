@@ -429,6 +429,12 @@ private fun OptionChip(label: String, value: String, icon: androidx.compose.ui.g
             if (value.isBlank()) label else value,
             fontSize = 9.5.sp, color = sem.textSecondary, maxLines = 1,
         )
+        Text(
+            label,
+            fontSize = 8.sp,
+            color = sem.textTertiary,
+            maxLines = 1,
+        )
     }
 }
 
