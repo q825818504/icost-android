@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| 安装包 | `dist/iCost-4.7.2-android-unlocked.apk`（签名 release） |
+| 安装包 | `dist/iCost-4.7.3-android-unlocked.apk`（签名 release） |
 | 包名 | `com.icost.android` |
-| 版本 | `4.7.2-android`（versionCode 47020） |
+| 版本 | `4.7.3-android`（versionCode 47020） |
 | 最低 / 目标 | Android 8.0 (26) / Android 14 (34) |
 | 技术栈 | Kotlin · Jetpack Compose · Material3 · 原生 SQLite |
 
@@ -42,7 +42,13 @@
 
 字号：页面标题 28 Bold、卡片大数字 32–34 Bold（字距 -1）、正文 15、辅助 11、分组标题 13 Medium。
 圆角：大卡 16、列表卡 14、内部块 10、胶囊 5。
-导航：**没有底部 tab**（原版也没有），左上 `☰` 打开侧边抽屉。
+导航（与 iOS 版一致）：
+
+- **底部 Tab Bar 4 个板块**：`账本` / `资产` / `统计` / `我的`
+  —— 高 49dp + 导航栏安全区、顶部 0.5dp 分割线、图标 24dp / 文字 10sp、选中 `#FF9500`、未选中 `#8E8E93`
+- 左上 `☰` 打开侧边抽屉：账本切换（含账本列表直接点选）+ 全部管理入口
+- 右下橙色圆形 FAB：记一笔
+- `我的` Tab 汇集：预算 / 存钱计划 / 账单搜索 / 周期记账 / 账户·分类·标签·账本管理 / 导出 / 设置 / 关于
 
 ## 二、付费限制是怎么取消的
 
@@ -78,7 +84,7 @@ isPremiumEnabled / hasIsPremiumEnabled / p_reloadVIPStatus / fetchShortVipStatus
 
 API 返回非 2xx 或超时 → 自动降级到通道 2，不会因为速率限制而检查失败。
 
-- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.2-android`）按数字段比较，大则提示更新
+- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.3-android`）按数字段比较，大则提示更新
 - **展示**：设置 → `更新` → `检查更新`；显示新版本号、更新说明、`下载并安装`
 - **下载**：系统 `DownloadManager` → `Android/data/com.icost.android/files/Download/updates/`
 - **安装**：`FileProvider` + `ACTION_VIEW` 调起系统安装器（需 `REQUEST_INSTALL_PACKAGES`）
@@ -145,19 +151,46 @@ keytool -genkeypair -v -keystore release.keystore -alias icost \
   -dname "CN=iCost Android, OU=Personal, O=iCost, L=Local, ST=Local, C=CN"
 ```
 
-安装：`adb install -r dist/iCost-4.7.2-android-unlocked.apk`，或传到手机点击安装。
+安装：`adb install -r dist/iCost-4.7.3-android-unlocked.apk`，或传到手机点击安装。
 
-## 七、验证
+## 七、验收与验证
+
+### 自动化测试：17 / 17 通过
+
+```bash
+gradle testDebugUnitTest
+```
+
+**UI 行为验收（8 项，驱动真实 AppRoot，Robolectric）**
+
+| 用例 | 断言内容 |
+|---|---|
+| `bottom_bar_has_all_four_sections` | 底部同时存在 `账本`/`资产`/`统计`/`我的` 四个板块 |
+| `home_shows_total_expense_card_and_bill` | 首页显示 `总支出`、`总收入` 卡片与账单行 `12:30 验收用例` |
+| `switch_to_assets_tab` | 点「资产」→ 出现 `净资产`、`资金账户`、`总负债` |
+| `switch_to_stats_tab` | 点「统计」→ 出现 `收支统计`、`日均支出` |
+| `switch_to_mine_and_open_budget` | 点「我的」→ `数据概览`/`账户管理`/`预算`；进预算 → `支出总预算`/`已用` |
+| `open_savings_from_mine` | 我的 → 存钱计划 → `灵活存钱`/`定额存钱` |
+| `open_record_screen_from_fab` | 点 FAB（contentDescription `记一笔`）→ 记账页 `保存`/`选择分类`/`账户` |
+| `tab_switch_back_to_ledger` | 我的 → 账本，回到首页 `总支出` |
+
+**数据层测试（9 项，真实 Android SQLite 语义）**
+
+建库种子 · 支出/收入/转账余额联动 · 月度聚合 · 不计预算排除 · 模板导入 · 删分类保留账单 · 计算器连算 · 金额格式 · 月份半开区间
+
+### 构建与包体
 
 | 项 | 结果 |
 |---|---|
 | `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
 | `apksigner verify` | v2 通过，`CN=iCost Android`，RSA 2048 |
-| `aapt2 dump badging` | `com.icost.android` / `4.7.2-android` / minSdk 26 / targetSdk 34 |
-| `testDebugUnitTest`（Robolectric，真实 SQLite） | 9 / 9 通过 |
-| APK 资产 | 6 个 JSON 数据集已打入 `assets/` |
+| `aapt2 dump badging` | `com.icost.android` / `4.7.3-android` / minSdk 26 / targetSdk 34 |
+| release APK | 10.02 MB |
+| assets | 6 个 JSON 数据集已打入 |
 
-单测覆盖：建库种子、支出/收入/转账余额联动、月度聚合、不计预算排除、模板导入、删分类保留账单、计算器、金额格式、月份半开区间。
+### 关于界面截图
+
+本机为 Windows，Robolectric 的 native 渲染库（`nativeruntime-dist-compat:1.0.2`）**只提供 linux / mac 的 `librobolectric-nativeruntime`，没有 Windows DLL**，因此无法在本机构建环境中离屏渲染 PNG 做像素级比对。验收采用「驱动真实组件树 + 断言关键节点存在与可达」的方式，见上表。
 
 ## 八、目录
 
