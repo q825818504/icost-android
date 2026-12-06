@@ -1,0 +1,2 @@
+-keep class com.icost.android.** { *; }
+-dontwarn androidx.compose.**

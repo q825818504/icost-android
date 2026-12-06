@@ -1,0 +1,743 @@
+[
+ [
+  [
+   {
+    "code": "food",
+    "imageName": "餐饮",
+    "subTypes": [
+     {
+      "code": "threemeals",
+      "imageName": "food_17",
+      "title": "三餐"
+     },
+     {
+      "code": "snack",
+      "imageName": "food_14",
+      "title": "零食"
+     },
+     {
+      "code": "fruit",
+      "imageName": "icon_26",
+      "title": "水果"
+     },
+     {
+      "code": "vegetable",
+      "imageName": "food_7",
+      "title": "蔬菜"
+     }
+    ],
+    "title": "餐饮"
+   },
+   {
+    "code": "shop",
+    "imageName": "shop_3",
+    "title": "购物"
+   },
+   {
+    "code": "apparel",
+    "imageName": "icon_146",
+    "title": "服饰"
+   },
+   {
+    "code": "dailyuse",
+    "imageName": "icon_45",
+    "title": "日用"
+   },
+   {
+    "code": "digital",
+    "imageName": "digital_6",
+    "title": "数码"
+   },
+   {
+    "code": "beauty",
+    "imageName": "icon_46",
+    "title": "美妆"
+   },
+   {
+    "code": "skincare",
+    "imageName": "护肤",
+    "title": "护肤"
+   },
+   {
+    "code": "software",
+    "imageName": "digital_1",
+    "title": "应用软件"
+   },
+   {
+    "code": "house",
+    "imageName": "住房",
+    "subTypes": [
+     {
+      "code": "rent",
+      "imageName": "finance_3",
+      "title": "房租"
+     },
+     {
+      "code": "fix",
+      "imageName": "维修",
+      "title": "维修"
+     },
+     {
+      "code": "utilitybills",
+      "imageName": "daily_5",
+      "title": "水电费"
+     }
+    ],
+    "title": "住房"
+   },
+   {
+    "code": "transportation",
+    "imageName": "icon_83",
+    "subTypes": [
+     {
+      "code": "bus",
+      "imageName": "icon_151",
+      "title": "公交"
+     },
+     {
+      "code": "subway",
+      "imageName": "icon_86",
+      "title": "地铁"
+     },
+     {
+      "code": "train",
+      "imageName": "icon_84",
+      "title": "火车"
+     },
+     {
+      "code": "plane",
+      "imageName": "travel_4",
+      "title": "飞机"
+     },
+     {
+      "code": "taxi",
+      "imageName": "icon_83",
+      "title": "打车"
+     }
+    ],
+    "title": "交通"
+   },
+   {
+    "code": "entertainment",
+    "imageName": "icon_115",
+    "title": "娱乐"
+   },
+   {
+    "code": "health",
+    "imageName": "health_7",
+    "subTypes": [
+     {
+      "code": "clinic",
+      "imageName": "health_9",
+      "title": "门诊"
+     },
+     {
+      "code": "hospitalized",
+      "imageName": "icon_112",
+      "title": "住院"
+     },
+     {
+      "code": "vaccine",
+      "imageName": "icon_113",
+      "title": "疫苗"
+     },
+     {
+      "code": "examination",
+      "imageName": "health_3",
+      "title": "体检"
+     },
+     {
+      "code": "insurance",
+      "imageName": "health_12",
+      "title": "保险"
+     }
+    ],
+    "title": "医疗"
+   },
+   {
+    "code": "communication",
+    "imageName": "通讯",
+    "title": "通讯"
+   },
+   {
+    "code": "car",
+    "imageName": "icon_80",
+    "title": "汽车"
+   },
+   {
+    "code": "study",
+    "imageName": "icon_76",
+    "subTypes": [
+     {
+      "code": "book",
+      "imageName": "书籍",
+      "title": "书籍"
+     },
+     {
+      "code": "education",
+      "imageName": "教育",
+      "title": "教育"
+     }
+    ],
+    "title": "学习"
+   },
+   {
+    "code": "work",
+    "imageName": "icon_71",
+    "title": "办公"
+   },
+   {
+    "code": "sport",
+    "imageName": "icon_98",
+    "title": "运动"
+   },
+   {
+    "code": "social",
+    "imageName": "社交",
+    "title": "社交"
+   },
+   {
+    "code": "favor",
+    "imageName": "icon_127",
+    "subTypes": [
+     {
+      "code": "family",
+      "imageName": "家人",
+      "title": "家人"
+     },
+     {
+      "code": "giftmoney",
+      "imageName": "礼金",
+      "title": "礼金"
+     },
+     {
+      "code": "gift",
+      "imageName": "礼物",
+      "title": "礼物"
+     },
+     {
+      "code": "donate",
+      "imageName": "捐赠",
+      "title": "捐赠"
+     }
+    ],
+    "title": "人情"
+   },
+   {
+    "code": "parenting",
+    "imageName": "icon_124",
+    "title": "育儿"
+   },
+   {
+    "code": "pet",
+    "imageName": "icon_144",
+    "title": "宠物"
+   },
+   {
+    "code": "travel",
+    "imageName": "icon_96",
+    "title": "旅行"
+   },
+   {
+    "code": "vacation",
+    "imageName": "度假",
+    "title": "度假"
+   },
+   {
+    "code": "alcohol",
+    "imageName": "icon_35",
+    "title": "烟酒"
+   },
+   {
+    "code": "lottery",
+    "imageName": "彩票",
+    "title": "彩票"
+   }
+  ],
+  [
+   {
+    "code": "salary",
+    "imageName": "工资",
+    "title": "工资"
+   },
+   {
+    "code": "bonus",
+    "imageName": "奖金",
+    "title": "奖金"
+   },
+   {
+    "code": "workovertime",
+    "imageName": "digital_12",
+    "title": "加班"
+   },
+   {
+    "code": "welfare",
+    "imageName": "福利",
+    "title": "福利"
+   },
+   {
+    "code": "providentund",
+    "imageName": "finance_3",
+    "title": "公积金"
+   },
+   {
+    "code": "redenvelope",
+    "imageName": "红包",
+    "title": "红包"
+   },
+   {
+    "code": "parttime",
+    "imageName": "兼职",
+    "title": "兼职"
+   },
+   {
+    "code": "sideline",
+    "imageName": "work_12",
+    "title": "副业"
+   },
+   {
+    "code": "refund",
+    "imageName": "退款",
+    "title": "退税"
+   },
+   {
+    "code": "invest",
+    "imageName": "投资",
+    "title": "投资"
+   },
+   {
+    "code": "unexpectedincome",
+    "imageName": "icon_12",
+    "title": "意外收入"
+   },
+   {
+    "code": "other",
+    "imageName": "icon_2",
+    "title": "其他"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "tourfee",
+    "imageName": "icon_127",
+    "title": "团费"
+   },
+   {
+    "code": "hotel",
+    "imageName": "icon_95",
+    "title": "酒店"
+   },
+   {
+    "code": "transportation",
+    "imageName": "travel_5",
+    "title": "交通出行"
+   },
+   {
+    "code": "food",
+    "imageName": "food_2",
+    "title": "餐饮"
+   },
+   {
+    "code": "entertainment",
+    "imageName": "icon_119",
+    "title": "娱乐"
+   },
+   {
+    "code": "attractiontickets",
+    "imageName": "travel_7",
+    "title": "景点门票"
+   },
+   {
+    "code": "shop",
+    "imageName": "shop_3",
+    "title": "购物"
+   },
+   {
+    "code": "souvenir",
+    "imageName": "shop_2",
+    "title": "纪念品"
+   }
+  ],
+  [
+   {
+    "code": "otherincome",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "vaccine",
+    "imageName": "baby_3",
+    "title": "疫苗"
+   },
+   {
+    "code": "maternitycheckup",
+    "imageName": "health_9",
+    "title": "孕产检"
+   },
+   {
+    "code": "milkpowder",
+    "imageName": "baby_1",
+    "title": "奶粉"
+   },
+   {
+    "code": "complementaryfood",
+    "imageName": "baby_8",
+    "title": "辅食"
+   },
+   {
+    "code": "childrenclothing",
+    "imageName": "icon_53",
+    "title": "童装"
+   },
+   {
+    "code": "toy",
+    "imageName": "baby_5",
+    "title": "玩具"
+   },
+   {
+    "code": "earlyeducation",
+    "imageName": "baby_7",
+    "title": "早教"
+   },
+   {
+    "code": "babysupplies",
+    "imageName": "baby_2",
+    "title": "宝宝用品"
+   },
+   {
+    "code": "momsupplies",
+    "imageName": "baby_4",
+    "title": "妈妈用品"
+   }
+  ],
+  [
+   {
+    "code": "redenvelope",
+    "imageName": "icon_11",
+    "title": "红包"
+   },
+   {
+    "code": "giftmoney",
+    "imageName": "icon_10",
+    "title": "礼金"
+   },
+   {
+    "code": "newyearmoney",
+    "imageName": "finance_6",
+    "title": "压岁钱"
+   },
+   {
+    "code": "otherincome",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "fuelcosts",
+    "imageName": "icon_88",
+    "title": "加油费"
+   },
+   {
+    "code": "parkingfee",
+    "imageName": "icon_90",
+    "title": "停车费"
+   },
+   {
+    "code": "carwashfee",
+    "imageName": "icon_89",
+    "title": "洗车费"
+   },
+   {
+    "code": "recharge",
+    "imageName": "car_2",
+    "title": "充电"
+   },
+   {
+    "code": "carinsurance",
+    "imageName": "car_3",
+    "title": "车险"
+   },
+   {
+    "code": "vehicleinspection",
+    "imageName": "car_1",
+    "title": "车检"
+   },
+   {
+    "code": "repairfee",
+    "imageName": "icon_69",
+    "title": "修理费"
+   },
+   {
+    "code": "fine",
+    "imageName": "car_4",
+    "title": "罚单"
+   }
+  ],
+  [
+   {
+    "code": "otherincome",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "homedecorationbuildingmaterials",
+    "imageName": "decorator_6",
+    "title": "家装建材"
+   },
+   {
+    "code": "furniture",
+    "imageName": "decorator_5",
+    "title": "家具"
+   },
+   {
+    "code": "appliances",
+    "imageName": "decorator_4",
+    "title": "家电"
+   },
+   {
+    "code": "bathroom",
+    "imageName": "icon_67",
+    "title": "卫浴"
+   },
+   {
+    "code": "decorate",
+    "imageName": "decorator_8",
+    "title": "装饰"
+   },
+   {
+    "code": "laborcosts",
+    "imageName": "decorator_3",
+    "title": "人工费用"
+   },
+   {
+    "code": "designfees",
+    "imageName": "school_1",
+    "title": "设计费用"
+   }
+  ],
+  [
+   {
+    "code": "otherincome",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "staplefood",
+    "imageName": "icon_139",
+    "title": "主粮"
+   },
+   {
+    "code": "snack",
+    "imageName": "pet_1",
+    "title": "零食"
+   },
+   {
+    "code": "petsupplies",
+    "imageName": "icon_143",
+    "title": "宠物用品"
+   },
+   {
+    "code": "pethealth",
+    "imageName": "health_2",
+    "title": "宠物健康"
+   },
+   {
+    "code": "pettoy",
+    "imageName": "icon_122",
+    "title": "宠物玩具"
+   },
+   {
+    "code": "petgrooming",
+    "imageName": "daily_2",
+    "title": "宠物美容"
+   }
+  ],
+  [
+   {
+    "code": "income",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "weddingphotos",
+    "imageName": "icon_130",
+    "title": "结婚照"
+   },
+   {
+    "code": "weddingring",
+    "imageName": "icon_41",
+    "title": "婚戒"
+   },
+   {
+    "code": "wedding",
+    "imageName": "icon_129",
+    "title": "婚礼"
+   },
+   {
+    "code": "weddingbanquet",
+    "imageName": "icon_127",
+    "title": "婚宴"
+   },
+   {
+    "code": "honeymoontrip",
+    "imageName": "travel_4",
+    "title": "蜜月旅行"
+   }
+  ],
+  [
+   {
+    "code": "redenvelope",
+    "imageName": "icon_11",
+    "title": "红包"
+   },
+   {
+    "code": "otherincome",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "gift",
+    "imageName": "icon_131",
+    "title": "礼物"
+   },
+   {
+    "code": "giftmoney",
+    "imageName": "icon_11",
+    "title": "礼金"
+   },
+   {
+    "code": "redenvelope",
+    "imageName": "icon_10",
+    "title": "红包"
+   },
+   {
+    "code": "dinner",
+    "imageName": "icon_128",
+    "title": "请客"
+   },
+   {
+    "code": "payonbehalfof",
+    "imageName": "finance_2",
+    "title": "代付"
+   },
+   {
+    "code": "honoryourelders",
+    "imageName": "icon_126",
+    "title": "孝敬长辈"
+   },
+   {
+    "code": "donate",
+    "imageName": "icon_132",
+    "title": "捐赠"
+   }
+  ],
+  [
+   {
+    "code": "giftmoney",
+    "imageName": "icon_11",
+    "title": "礼金"
+   },
+   {
+    "code": "redenveloper",
+    "imageName": "icon_10",
+    "title": "红包"
+   },
+   {
+    "code": "otherincome",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ],
+ [
+  [
+   {
+    "code": "rent",
+    "imageName": "finance_3",
+    "title": "房租"
+   },
+   {
+    "code": "device",
+    "imageName": "icon_73",
+    "title": "设备"
+   },
+   {
+    "code": "utilitybills",
+    "imageName": "daily_5",
+    "title": "水电费"
+   },
+   {
+    "code": "purchasepurchase",
+    "imageName": "shop_3",
+    "title": "进货采购"
+   },
+   {
+    "code": "salary",
+    "imageName": "icon_12",
+    "title": "员工薪资"
+   },
+   {
+    "code": "paytaxes",
+    "imageName": "finance_6",
+    "title": "交税"
+   },
+   {
+    "code": "operations",
+    "imageName": "digital_10",
+    "title": "运营"
+   }
+  ],
+  [
+   {
+    "code": "salesamount",
+    "imageName": "icon_9",
+    "title": "销售款"
+   },
+   {
+    "code": "revenue",
+    "imageName": "finance_4",
+    "title": "营收"
+   },
+   {
+    "code": "subsidy",
+    "imageName": "finance_6",
+    "title": "补贴"
+   },
+   {
+    "code": "taxrefund",
+    "imageName": "退款",
+    "title": "退税"
+   },
+   {
+    "code": "otherincome",
+    "imageName": "icon_3",
+    "title": "其他收入"
+   }
+  ]
+ ]
+]

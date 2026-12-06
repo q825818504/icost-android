@@ -1,0 +1,175 @@
+# iCost 4.7.2 → Android（一比一 UI 重写 · 全功能解锁 · 远程更新）
+
+把 iOS 的 **iCost 4.7.2** 按其 App Store 官方截图逐页复刻成 Android 原生应用：
+
+- **全功能解锁**：原版靠 StoreKit 订阅/买断的 PRO 项全部默认可用，无内购、无订阅、无广告、无登录
+- **远程更新**：内置 GitHub Releases 检查 → 下载 APK → 调起安装器
+- 仓库：<https://github.com/q825818504/icost-android>
+
+| | |
+|---|---|
+| 安装包 | `dist/iCost-4.7.2-android-unlocked.apk`（签名 release） |
+| 包名 | `com.icost.android` |
+| 版本 | `4.7.2-android`（versionCode 47020） |
+| 最低 / 目标 | Android 8.0 (26) / Android 14 (34) |
+| 技术栈 | Kotlin · Jetpack Compose · Material3 · 原生 SQLite |
+
+---
+
+## 一、UI 一比一还原
+
+对照 App Store 中国区 iCost 4.7.2 的 6 张官方截图逐页重建，不是"功能类似"，是按截图的位置、层级、字号、圆角、间距、配色复刻。
+
+| 官方截图 | 页面 | 还原要点 |
+|---|---|---|
+| ①账单记录 | 首页账本明细 | `☰ / 账本 / ? / 头像`；`2023年9月 ‹ › 收支日历`；总支出卡（红点+`总支出`+32sp 大数字+`总收入·结余`+三页指示点）；按日折叠分组（`09/08 星期五` + `支出: ¥305.00 ⌄`）；账单行三段式（彩色圆图标 / 分类名+`00:52 备注`+图片缩略 / 金额+账户名）；右下橙色 FAB |
+| ②统计图表 | 统计页 | `统计`+头像；`周/月/年` 分段 +`全部/范围/筛选`；`‹ 2023年9月 ›`；收支统计卡 2×2（支出·收入·结余·日均支出，每格浅灰圆角块+`›`）；支出分类详情环形图（环外百分比标注 + 环心总额）+ `支出/收入` 切换 |
+| ③资产管理 | 资产页 | 左上蓝色 `+`；净资产卡（`净资产 👁` + 32sp 数字 + `总资产/总负债`，负债红字）；`资金账户  余额: ¥42,458.00 ⌄` 分组可折叠；账户卡（品牌色圆图标 + 名称 + `622X XXXX XXXX XX88` + `储蓄卡` + 金额）；`信用账户  欠款: ¥2,721.00 ⌄` + `[信用卡] N天后出账` + `可用额度` |
+| ④存钱计划 | 存钱页 | `存钱`+头像；`定额存钱 / 灵活存钱` 双卡切换；计划卡（圆图标 + 名称 + `💰` + 类型胶囊 + 日期区间 + `目标金额:` + `已存金额/剩余未存` 双格 + 绿色进度条 + 百分比） |
+| ⑤账单搜索 | 搜索页 | 搜索框（`🔍 全部` + 清除）+ `取消`；`时间 / 金额 / 更多 / 排序` 筛选胶囊；支出·收入·结余 三列彩色汇总；按日账单列表 |
+| ⑥预算管理 | 预算页 | `< 账本   月▾   更多`；总预算卡（`2023年09月 ⌄ / 设为默认 / 合计预算` + `支出总预算` + 金额+✏ + `已用/可用`）；分类预算卡（图标+名称+橙百分比 + `剩余` + `›` + 进度条 + `预算 X | 支出 Y`） |
+
+**设计系统**（从截图实测取值，`ui/theme/Theme.kt`）：
+
+| 项 | 浅色 | 深色 |
+|---|---|---|
+| 背景 | `#FFFFFF` | `#000000` |
+| 卡片 / 次级块 | `#FFFFFF` / `#F2F2F7` | `#1C1C1E` / `#2C2C2E` |
+| 分割线 | `#E5E5EA` | `#38383A` |
+| 主/次/三级文字 | `#000000` / `#8E8E93` / `#C7C7CC` | `#FFFFFF` / `#8E8E93` / `#48484A` |
+| 支出 / 收入 / 转账 | `#FF3B30` / `#34C759` / `#007AFF` | `#FF453A` / `#30D158` / `#0A84FF` |
+| 主色 | `#FF9500`（9 套可换） | 同 |
+
+字号：页面标题 28 Bold、卡片大数字 32–34 Bold（字距 -1）、正文 15、辅助 11、分组标题 13 Medium。
+圆角：大卡 16、列表卡 14、内部块 10、胶囊 5。
+导航：**没有底部 tab**（原版也没有），左上 `☰` 打开侧边抽屉。
+
+## 二、付费限制是怎么取消的
+
+原版付费链路（从 4.7.2 主二进制逆向确认）：
+
+```
+SKProductsRequest / SKReceiptRefreshRequest / XYStoreReceiptVerifier / XYiTunesReceipt
+Transaction.currentEntitlements()            ← StoreKit2
+updateQualifyWithStoreKit2ProductIds:yearExpireDate: / serverQualifyExpireDateIfCan
+isPremiumEnabled / hasIsPremiumEnabled / p_reloadVIPStatus / fetchShortVipStatus()
+文案：升级永久会员、会员超值购买、恢复已购买信息、彩色图标(PRO)
+```
+
+所有高级功能最终都挂在 `isPremiumEnabled` 一个布尔上，值来自 StoreKit 收据 + 服务端资格校验。
+
+本版处理：
+
+1. **零计费依赖** —— `app/build.gradle.kts` 无 `billingclient`，全工程无购买/校验/恢复代码，APK 内也无相关类。
+2. **显式权限层** —— `data/Feature.kt`：`ALL_UNLOCKED = true`，`isPro()` 恒 `true`；代码里不存在 `if (!isPro) 拦截`。
+3. **无配额** —— 账本 / 账户 / 分类 / 标签 / 账单 / 导出次数全不限。
+4. **原 PRO 项默认开放** —— 彩色图标、无限账本、多币种、完整报表、CSV/JSON 导出、周期记账、存钱计划、PIN 锁、主题配色。
+5. **无广告、无登录、不联网上传**，数据只在本机 SQLite。
+
+## 三、远程更新
+
+`ui/update/UpdateChecker.kt`：
+
+- **检查**：`GET https://api.github.com/repos/q825818504/icost-android/releases/latest`
+- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName` 按数字段比较，新则提示
+- **展示**：设置页 → `更新` → `检查更新`，显示版本号、更新说明、`下载并安装`
+- **下载**：系统 `DownloadManager` 落盘到 `Android/data/com.icost.android/files/Download/updates/`
+- **安装**：`FileProvider` + `ACTION_VIEW`（`REQUEST_INSTALL_PACKAGES` 权限），系统安装器接管
+- 失败回退：设置页可直接跳转 Release 页面
+
+权限：`INTERNET`、`ACCESS_NETWORK_STATE`、`REQUEST_INSTALL_PACKAGES`。
+
+## 四、从 IPA 抽出来的真实数据
+
+| 来源文件 | 用途 | 量 |
+|---|---|---|
+| `presetCategory.plist` | 9 套分类模板：默认/旅行/宝宝/汽车/装修/宠物/婚礼/礼物/办公 | 默认组 25 一级 + 23 二级 |
+| `banks.plist` | 开户银行选择器 | 506 家 / 27 组 |
+| `zh-Hans.lproj/iconTypes.plist` | 线性图标目录（映射 Material Symbols） | 762 |
+| `zh-Hans.lproj/colorTypes.plist` | 彩色图标目录 | 762 |
+| `zh-Hans.lproj/emojiTypes.plist` | Emoji 图标目录 | 1338 |
+| `rate.json` | 币种汇率基准 | 全量 |
+| 主二进制 UTF-8 中文字符串 | 文案、功能命名 | 2867 条去重 |
+| App Store 截图 ×6 | UI 布局/配色/字号基准 | — |
+
+## 五、功能清单
+
+记账：支出 / 收入 / 转账（双账户、余额联动）· 一级二级分类 · 计算器键盘（`+ -` 连算）· 备注 · 多标签 · 待报销 / 不计预算标记 · 图片附加 · 时间精确到分 · 编辑删除
+
+账本：多账本、币种、归档、复制、切换
+
+资产：现金/储蓄/信用卡/理财/负债/外部 6 类 · 506 家银行 · 信用额度 · 计入资产开关 · 分组折叠 · 金额隐藏
+报表：分类环形图（环外百分比）、分类排行、近 12 月收支趋势、账户资产分布、收支统计 2×2
+
+预算：总预算 + 分类预算、进度、超支红色提示、未设置态
+
+存钱：定额 / 灵活两类计划、目标/已存/剩余、进度、日期区间
+
+其他：收支日历（按月、按日点标记、当日汇总）、账单搜索（关键词 + 类型 + 排序）、周期记账（日/周/月/年，启动补记）、CSV 导出、JSON 全量备份恢复、PIN 锁、9 套主题色、深色模式、55 币种、远程更新
+
+未实现（依赖 Apple 生态或无 Android 等价链路）：iCloud 同步、快捷指令智能截图/语音记账（原版靠 iOS Shortcuts + 云端 OCR）、桌面小组件、Apple Watch、Live Activity。
+
+## 六、构建与安装
+
+```bash
+# 依赖：JDK 17+，Android SDK Platform 34 + Build-Tools 34.0.0
+cd iCostAndroid
+echo "sdk.dir=/path/to/android-sdk" > local.properties
+gradle assembleRelease
+```
+
+签名：`app/build.gradle.kts` 的 `signingConfigs.relkey` 读取根目录 `release.keystore`（不入库）。
+自己生成一份：
+
+```bash
+keytool -genkeypair -v -keystore release.keystore -alias icost \
+  -keyalg RSA -keysize 2048 -validity 10950 \
+  -storepass icost2026 -keypass icost2026 \
+  -dname "CN=iCost Android, OU=Personal, O=iCost, L=Local, ST=Local, C=CN"
+```
+
+安装：`adb install -r dist/iCost-4.7.2-android-unlocked.apk`，或传到手机点击安装。
+
+## 七、验证
+
+| 项 | 结果 |
+|---|---|
+| `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
+| `apksigner verify` | v2 通过，`CN=iCost Android`，RSA 2048 |
+| `aapt2 dump badging` | `com.icost.android` / `4.7.2-android` / minSdk 26 / targetSdk 34 |
+| `testDebugUnitTest`（Robolectric，真实 SQLite） | 9 / 9 通过 |
+| APK 资产 | 6 个 JSON 数据集已打入 `assets/` |
+
+单测覆盖：建库种子、支出/收入/转账余额联动、月度聚合、不计预算排除、模板导入、删分类保留账单、计算器、金额格式、月份半开区间。
+
+## 八、目录
+
+```
+iCostAndroid/
+├── app/src/main/
+│   ├── assets/                        ← IPA 提取的预置数据
+│   ├── java/com/icost/android/
+│   │   ├── AppVm.kt                   全局状态 + 聚合
+│   │   ├── data/{Models,Repo,Feature}.kt
+│   │   ├── data/db/Db.kt              建表 + 种子（savings 表 v2）
+│   │   ├── ui/
+│   │   │   ├── AppRoot.kt             抽屉导航 + 路由 + 覆盖层
+│   │   │   ├── home/HomeScreen.kt     ① 账本明细
+│   │   │   ├── stats/StatsScreen.kt   ② 统计（环形图带标注）
+│   │   │   ├── assets/AssetsScreen.kt ③ 资产
+│   │   │   ├── savings/SavingsScreen.kt ④ 存钱计划
+│   │   │   ├── bills/SearchScreen.kt  ⑤ 账单搜索
+│   │   │   ├── manage/BudgetScreen.kt ⑥ 预算
+│   │   │   ├── CalendarSheet.kt       收支日历
+│   │   │   ├── record/RecordScreen.kt 记账键盘
+│   │   │   ├── components/{Ios,IosBillRow,Common}.kt
+│   │   │   ├── update/UpdateChecker.kt  远程更新
+│   │   │   └── settings/              设置·导出·关于
+│   │   └── util/{Fmt,Backup}.kt
+│   └── test/…/CoreLogicTest.kt
+└── README.md
+```
+
+## 九、说明
+
+功能层重写 + UI 按官方截图复刻，用于在 Android 上获得与 iOS 版一致的记账体验并移除付费限制。未使用原 App 的位图素材（`Assets.car` 内为 CoreUI LZFSE 位图，采用 Material Symbols 线性图标体系等价替换），预置数据来自原包内的公开数据文件。
