@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| 安装包 | `dist/iCost-4.7.5-android-unlocked.apk`（签名 release） |
+| 安装包 | `dist/iCost-4.7.6-android-unlocked.apk`（签名 release） |
 | 包名 | `com.icost.android` |
-| 版本 | `4.7.5-android`（versionCode 47020） |
+| 版本 | `4.7.6-android`（versionCode 47020） |
 | 最低 / 目标 | Android 8.0 (26) / Android 14 (34) |
 | 技术栈 | Kotlin · Jetpack Compose · Material3 · 原生 SQLite |
 
@@ -80,6 +80,35 @@
 
 配色与尺寸都写进了 `ui/theme/Theme.kt` 的 `IcoSemantic` / `IcoPalette`，改一处全局生效。
 
+## 一·五、从 Assets.car 提取原版图标
+
+界面图标不再用 Material 顶替，原版资源已经取出来（Assets.car 18.9 MB）：
+
+`
+BOMStore 容器
+ → 扫描到 1937 个 bvx2 块（LZFSE 压缩流）
+ → 每块前 8 字节 = [w:u16][h:u16]，前 4 字节 = compressedLen
+ → lzfse.decompress() → 校验 len == w*h*4 → BGRA 重组
+ → 得 1737 张位图；其中 192 张 294×294 是 2×2 图标图集
+ → 切分 768 格 → 与 zh-Hans.lproj/iconTypes.plist(762) 对齐 → 760 个
+ → 120px WebP（均 2.9 KB，合计 2.14 MB）打进 assets/icons/
+`
+
+同时解析出 **3922 条 rendition key**：
+
+| 前缀 | 数量 | 含义 |
+|---|---|---|
+| emoji | 1362 | Emoji 图标 |
+| color | 823 | 彩色图标（color_ + imageName） |
+| icon | 161 | 线性图标 |
+| brand | 125 | 品牌图标 |
+| Currency | 110 | 货币 |
+| food / daily / account | 88 / 80 / 84 | 分类与账户 |
+
+key 表结构：[meta 16B][hash 2B+pad][key slots 16B*n]，按字母序排列。
+
+入口：**设置 → 外观 → 原版图标库**（按分组浏览 760 个图标，全部免费）。
+
 ## 二、付费限制是怎么取消的
 
 原版付费链路（从 4.7.2 主二进制逆向确认）：
@@ -114,7 +143,7 @@ isPremiumEnabled / hasIsPremiumEnabled / p_reloadVIPStatus / fetchShortVipStatus
 
 API 返回非 2xx 或超时 → 自动降级到通道 2，不会因为速率限制而检查失败。
 
-- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.5-android`）按数字段比较，大则提示更新
+- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.6-android`）按数字段比较，大则提示更新
 - **展示**：设置 → `更新` → `检查更新`；显示新版本号、更新说明、`下载并安装`
 - **下载**：系统 `DownloadManager` → `Android/data/com.icost.android/files/Download/updates/`
 - **安装**：`FileProvider` + `ACTION_VIEW` 调起系统安装器（需 `REQUEST_INSTALL_PACKAGES`）
@@ -181,7 +210,7 @@ keytool -genkeypair -v -keystore release.keystore -alias icost \
   -dname "CN=iCost Android, OU=Personal, O=iCost, L=Local, ST=Local, C=CN"
 ```
 
-安装：`adb install -r dist/iCost-4.7.5-android-unlocked.apk`，或传到手机点击安装。
+安装：`adb install -r dist/iCost-4.7.6-android-unlocked.apk`，或传到手机点击安装。
 
 ## 七、验收与验证
 
@@ -214,7 +243,7 @@ gradle testDebugUnitTest
 |---|---|
 | `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
 | `apksigner verify` | v2 通过，`CN=iCost Android`，RSA 2048 |
-| `aapt2 dump badging` | `com.icost.android` / `4.7.5-android` / minSdk 26 / targetSdk 34 |
+| `aapt2 dump badging` | `com.icost.android` / `4.7.6-android` / minSdk 26 / targetSdk 34 |
 | release APK | 10.02 MB |
 | assets | 6 个 JSON 数据集已打入 |
 
