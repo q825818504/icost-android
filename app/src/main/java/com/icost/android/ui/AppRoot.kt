@@ -62,6 +62,7 @@ import com.icost.android.ui.components.IosBottomBar
 import com.icost.android.ui.components.IosTabItem
 import com.icost.android.ui.home.HomeScreen
 import com.icost.android.ui.manage.AccountScreen
+import com.icost.android.ui.manage.AccountTemplateScreen
 import com.icost.android.ui.manage.BudgetScreen
 import com.icost.android.ui.manage.CategoryScreen
 import com.icost.android.ui.manage.LedgerScreen
@@ -85,20 +86,22 @@ sealed interface Layer {
     object Search : Layer
     object Ledgers : Layer
     object Accounts : Layer
+    object AccountTemplates : Layer
     object Categories : Layer
     object Tags : Layer
     object Recurring : Layer
     object Settings : Layer
     object Export : Layer
     object About : Layer
+    object Mine : Layer
     object IconGallery : Layer
 }
 
+// 原版只有三个 tab：账本 / 资产 / 统计（「我的」内容收进左上角抽屉）
 private val mainTabs = listOf(
     IosTabItem("ledger", "账本", Icons.Outlined.Article),
     IosTabItem("asset", "资产", Icons.Outlined.AccountBalanceWallet),
     IosTabItem("stats", "统计", Icons.Outlined.ShowChart),
-    IosTabItem("mine", "我的", Icons.Outlined.Person),
 )
 
 @Composable
@@ -148,22 +151,12 @@ fun AppRoot(vm: AppVm) {
                         onOpenCalendar = { calendarOpen = true },
                         onEditBill = { layer = Layer.Record(it) },
                     )
-                    1 -> AssetsScreen(vm, onOpenAccounts = { layer = Layer.Accounts })
-                    2 -> StatsScreen(vm)
-                    else -> MineHubScreen(
-                        vm = vm,
-                        onOpenBudgets = { layer = Layer.Budgets },
-                        onOpenSavings = { layer = Layer.Savings },
-                        onOpenSearch = { layer = Layer.Search },
-                        onOpenAccounts = { layer = Layer.Accounts },
-                        onOpenCategories = { layer = Layer.Categories },
-                        onOpenTags = { layer = Layer.Tags },
-                        onOpenRecurring = { layer = Layer.Recurring },
-                        onOpenLedgers = { layer = Layer.Ledgers },
-                        onOpenExport = { layer = Layer.Export },
-                        onOpenSettings = { layer = Layer.Settings },
-                        onOpenAbout = { layer = Layer.About },
+                    1 -> AssetsScreen(
+                        vm,
+                        onOpenAccounts = { layer = Layer.AccountTemplates },
+                        onOpenMore = { layer = Layer.Mine },
                     )
+                    else -> StatsScreen(vm)
                 }
             }
         }
@@ -181,6 +174,11 @@ fun AppRoot(vm: AppVm) {
         Layer.Search -> SearchScreen(vm, onBack = { layer = null }, onEdit = { layer = Layer.Record(it) })
         Layer.Ledgers -> LedgerScreen(vm, onClose = { layer = null })
         Layer.Accounts -> AccountScreen(vm, onClose = { layer = null })
+        Layer.AccountTemplates -> AccountTemplateScreen(
+            vm,
+            onCreated = { layer = null },
+            onClose = { layer = null },
+        )
         Layer.Categories -> CategoryScreen(vm, onClose = { layer = null })
         Layer.Tags -> TagScreen(vm, onClose = { layer = null })
         Layer.Recurring -> RecurringScreen(vm, onClose = { layer = null })
@@ -194,6 +192,20 @@ fun AppRoot(vm: AppVm) {
         Layer.Export -> ExportScreen(vm, onClose = { layer = Layer.Settings })
         Layer.About -> AboutScreen(vm, onClose = { layer = Layer.Settings })
         Layer.IconGallery -> IconGalleryScreen(onClose = { layer = Layer.Settings })
+        Layer.Mine -> MineHubScreen(
+            vm = vm,
+            onOpenBudgets = { layer = Layer.Budgets },
+            onOpenSavings = { layer = Layer.Savings },
+            onOpenSearch = { layer = Layer.Search },
+            onOpenAccounts = { layer = Layer.Accounts },
+            onOpenCategories = { layer = Layer.Categories },
+            onOpenTags = { layer = Layer.Tags },
+            onOpenRecurring = { layer = Layer.Recurring },
+            onOpenLedgers = { layer = Layer.Ledgers },
+            onOpenExport = { layer = Layer.Export },
+            onOpenSettings = { layer = Layer.Settings },
+            onOpenAbout = { layer = Layer.About },
+        )
     }
 }
 
@@ -264,7 +276,7 @@ private fun DrawerContent(
             DrawerItem("账本", Icons.Outlined.Article) { onPickTab(0) }
             DrawerItem("资产", Icons.Outlined.AccountBalanceWallet) { onPickTab(1) }
             DrawerItem("统计", Icons.Outlined.ShowChart) { onPickTab(2) }
-            DrawerItem("我的", Icons.Outlined.Person) { onPickTab(3) }
+            DrawerItem("我的", Icons.Outlined.Person) { onOpenLayer(Layer.Mine) }
 
             DrawerGroupTitle("更多功能")
             DrawerItem("预算", Icons.Outlined.PieChart) { onOpenLayer(Layer.Budgets) }

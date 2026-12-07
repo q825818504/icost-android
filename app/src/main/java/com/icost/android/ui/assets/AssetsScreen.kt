@@ -20,10 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,28 +51,38 @@ import com.icost.android.ui.theme.LocalIcoColors
 import com.icost.android.util.Fmt
 
 /**
- * 资产页 —— 严格对照 App Store 截图 3（920×1518 实测）：
+ * 资产页 —— 按用户提供的真机截图（1290×2796）逐条对齐：
  *
- *   ⊕(蓝)  资产                                [头像]
- *   ┌──────────────────────────────────────┐
- *   │ 净资产 👁                              │  白色卡片 r=12
- *   │ ¥39,837.00            36sp Bold       │
- *   │ 总资产 ¥42,558.00   总负债 ¥2,721.00   │  17sp 灰
- *   └──────────────────────────────────────┘
- *   资金账户                      余额: ¥42,458.00 ⌄   18sp Bold / 15sp 灰
- *   ┌──────────────────────────────────────┐
- *   │ ◉ 支付宝                     ¥924.00 │  ← 一整张卡片
- *   │    支付宝                             │
- *   ├──────────────────────────────────────┤  ← 内部分隔线（左缩进 60）
- *   │ ◉ 招商银行                ¥39,334.00 │
- *   │    622X XXXX XXXX XX88                │
- *   │    储蓄卡                              │
- *   └──────────────────────────────────────┘
+ *  ⊕            ⋯  [头像]
+ *  资产
+ *  ┌────────────────────────────┐
+ *  │ 净资产 👁                    │
+ *  │ -¥5,730.48                 │
+ *  │ 总资产 ¥2,691.50  总负债 ¥8,421.98 │
+ *  └────────────────────────────┘
+ *  ┌──────────┐ ┌──────────┐
+ *  │↓ 总借入   │ │↑ 总借出   │
+ *  │¥5,235.86 │ │¥0.00     │
+ *  └──────────┘ └──────────┘
+ *  资金账户 (4)        余额: ¥2,691.50 ⌄
+ *  ┌────────────────────────────┐
+ *  │ ◉ 微信余额          ¥651.32 │
+ *  │   微信钱包                  │
+ *  ├────────────────────────────┤
+ *  │ ◉ 零钱通 [不计入]  ¥1,200.19│
+ *  └────────────────────────────┘
+ *  信用账户 (5)        欠款: ¥3,186.12 ⌄
+ *  ┌────────────────────────────┐
+ *  │ ◉ 花呗            -¥2,475.79│
+ *  │   [蚂蚁花呗] 18天后还款       │
+ *  │                可用额度: ¥5,524.21 │
+ *  └────────────────────────────┘
  */
 @Composable
 fun AssetsScreen(
     vm: AppVm,
     onOpenAccounts: () -> Unit,
+    onOpenMore: () -> Unit = {},
 ) {
     val sem = LocalIcoColors.current
     val symbol = Currencies.symbol(vm.settings.currency)
@@ -84,15 +96,18 @@ fun AssetsScreen(
     val creditAccounts = vm.accounts.filter {
         it.type == AccountType.CREDIT || it.type == AccountType.DEBT
     }
+    val debtAccounts = vm.accounts.filter { it.type == AccountType.DEBT }
     val totalAsset = fundAccounts.sumOf { it.balance }
     val totalDebt = kotlin.math.abs(creditAccounts.sumOf { it.balance })
+    val borrowIn = kotlin.math.abs(debtAccounts.sumOf { it.balance })
+    val borrowOut = 0.0
 
     fun amount(v: Double): String =
         if (hideAmount) "****" else symbol + Fmt.money(v, 2)
 
     LazyColumn(
         Modifier.fillMaxSize().background(sem.pageBg).statusBarsPadding(),
-        contentPadding = PaddingValues(bottom = 32.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
     ) {
         // ---------- 顶部 ----------
         item {
@@ -101,59 +116,92 @@ fun AssetsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(28.dp).clip(CircleShape)
-                        .background(Color(0xFF007AFF))
+                    Modifier.size(26.dp).clip(CircleShape)
+                        .background(Color(0xFF0A84FF))
                         .clickable { onOpenAccounts() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Outlined.Add, "添加账户", tint = Color.White,
-                        modifier = Modifier.size(19.dp))
+                        modifier = Modifier.size(18.dp))
                 }
-                Spacer(Modifier.width(12.dp))
-                Text("资产", fontSize = 30.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.6).sp, color = sem.textPrimary)
                 Spacer(Modifier.weight(1f))
-                IosAvatar(32) { onOpenAccounts() }
+                Box(
+                    Modifier.size(26.dp).clip(CircleShape)
+                        .background(Color(0xFF0A84FF))
+                        .clickable { onOpenMore() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Outlined.MoreHoriz, "更多", tint = Color.White,
+                        modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(10.dp))
+                IosAvatar(32) { onOpenMore() }
             }
-            Spacer(Modifier.height(8.dp))
+        }
+        item {
+            Text(
+                "资产", fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.6).sp, color = sem.textPrimary,
+                modifier = Modifier.padding(start = 16.dp, top = 6.dp, bottom = 6.dp),
+            )
         }
 
         // ---------- 净资产卡 ----------
         item {
             Column(
-                Modifier.padding(horizontal = 16.dp)
+                Modifier.padding(horizontal = 12.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(sem.cardBg)
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("净资产", fontSize = 17.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(8.dp))
                     Icon(
                         if (hideAmount) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        "隐藏金额",
-                        tint = sem.textSecondary,
-                        modifier = Modifier.size(18.dp)
-                            .clickable { hideAmount = !hideAmount },
+                        "隐藏金额", tint = sem.textSecondary,
+                        modifier = Modifier.size(18.dp).clickable { hideAmount = !hideAmount },
                     )
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     amount(totalAsset - totalDebt),
-                    fontSize = 36.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = (-1.4).sp, color = sem.textPrimary,
+                    fontSize = 38.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1.5).sp, color = sem.textPrimary,
                 )
                 Spacer(Modifier.height(10.dp))
                 Row {
-                    Text("总资产", fontSize = 17.sp, color = sem.textSecondary)
+                    Text("总资产", fontSize = 15.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(6.dp))
-                    Text(amount(totalAsset), fontSize = 17.sp, color = sem.textSecondary)
-                    Spacer(Modifier.width(20.dp))
-                    Text("总负债", fontSize = 17.sp, color = sem.textSecondary)
+                    Text(amount(totalAsset), fontSize = 15.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(18.dp))
+                    Text("总负债", fontSize = 15.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(6.dp))
-                    Text(amount(totalDebt), fontSize = 17.sp, color = sem.textSecondary)
+                    Text(amount(totalDebt), fontSize = 15.sp, color = sem.textSecondary)
                 }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
+        // ---------- 总借入 / 总借出 ----------
+        item {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                BorrowCard(
+                    label = "总借入",
+                    value = amount(borrowIn),
+                    up = false,
+                    modifier = Modifier.weight(1f),
+                )
+                BorrowCard(
+                    label = "总借出",
+                    value = amount(borrowOut),
+                    up = true,
+                    modifier = Modifier.weight(1f),
+                )
             }
             Spacer(Modifier.height(14.dp))
         }
@@ -163,6 +211,7 @@ fun AssetsScreen(
             item {
                 GroupHeader(
                     title = "资金账户",
+                    count = fundAccounts.size,
                     trailing = "余额: " + amount(fundAccounts.sumOf { it.balance }),
                     open = fundOpen,
                 ) { fundOpen = !fundOpen }
@@ -170,19 +219,14 @@ fun AssetsScreen(
             if (fundOpen) {
                 item {
                     Column(
-                        Modifier.padding(horizontal = 16.dp)
+                        Modifier.padding(horizontal = 12.dp)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(sem.cardBg),
                     ) {
                         fundAccounts.forEachIndexed { i, a ->
                             AccountRow(a, amount(a.balance)) { onOpenAccounts() }
-                            if (i < fundAccounts.size - 1) {
-                                Box(
-                                    Modifier.fillMaxWidth().padding(start = 62.dp)
-                                        .height(0.6.dp).background(sem.divider)
-                                )
-                            }
+                            if (i < fundAccounts.size - 1) DividerRow()
                         }
                     }
                     Spacer(Modifier.height(14.dp))
@@ -195,6 +239,7 @@ fun AssetsScreen(
             item {
                 GroupHeader(
                     title = "信用账户",
+                    count = creditAccounts.size,
                     trailing = "欠款: " + amount(totalDebt),
                     open = creditOpen,
                 ) { creditOpen = !creditOpen }
@@ -202,21 +247,17 @@ fun AssetsScreen(
             if (creditOpen) {
                 item {
                     Column(
-                        Modifier.padding(horizontal = 16.dp)
+                        Modifier.padding(horizontal = 12.dp)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(sem.cardBg),
                     ) {
                         creditAccounts.forEachIndexed { i, a ->
-                            CreditRow(vm, a, amount(a.balance), amount(
-                                (a.creditLimit + a.balance).coerceAtLeast(0.0)
-                            )) { onOpenAccounts() }
-                            if (i < creditAccounts.size - 1) {
-                                Box(
-                                    Modifier.fillMaxWidth().padding(start = 62.dp)
-                                        .height(0.6.dp).background(sem.divider)
-                                )
-                            }
+                            CreditRow(
+                                a, amount(a.balance),
+                                amount((a.creditLimit + a.balance).coerceAtLeast(0.0)),
+                            ) { onOpenAccounts() }
+                            if (i < creditAccounts.size - 1) DividerRow()
                         }
                     }
                 }
@@ -225,10 +266,53 @@ fun AssetsScreen(
     }
 }
 
-/** 分组标题：左 18sp Bold，右 15sp 灰 + 折叠箭头 */
+@Composable
+private fun DividerRow() {
+    val sem = LocalIcoColors.current
+    Box(
+        Modifier.fillMaxWidth().padding(start = 66.dp).height(0.6.dp).background(sem.divider)
+    )
+}
+
+/** 总借入 / 总借出：图标圆 + 标签 + 金额 */
+@Composable
+private fun BorrowCard(
+    label: String,
+    value: String,
+    up: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val sem = LocalIcoColors.current
+    Column(
+        modifier.clip(RoundedCornerShape(14.dp)).background(sem.cardBg)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(30.dp).clip(CircleShape)
+                    .background(if (up) Color(0xFF34C759) else sem.cardBg2),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (up) Icons.Outlined.ArrowUpward else Icons.Outlined.ArrowDownward,
+                    null,
+                    tint = if (up) Color.White else sem.textSecondary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(label, fontSize = 15.sp, color = sem.textSecondary)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = sem.textPrimary)
+    }
+}
+
+/** 分组标题：`资金账户 (4)` + 右侧汇总 + 折叠箭头 */
 @Composable
 private fun GroupHeader(
     title: String,
+    count: Int,
     trailing: String,
     open: Boolean,
     onToggle: () -> Unit,
@@ -236,21 +320,20 @@ private fun GroupHeader(
     val sem = LocalIcoColors.current
     Row(
         Modifier.fillMaxWidth().clickable { onToggle() }
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = sem.textPrimary)
+        Spacer(Modifier.width(6.dp))
+        Text("($count)", fontSize = 16.sp, color = sem.textSecondary)
         Spacer(Modifier.weight(1f))
         Text(trailing, fontSize = 15.sp, color = sem.textSecondary)
-        Spacer(Modifier.width(3.dp))
-        Text(
-            if (open) "⌄" else "›",
-            fontSize = 15.sp, color = sem.textSecondary,
-        )
+        Spacer(Modifier.width(4.dp))
+        Text(if (open) "⌄" else "›", fontSize = 15.sp, color = sem.textSecondary)
     }
 }
 
-/** 资产账户行：图标 40 + 名称/副标题（多行）+ 右侧金额（垂直居中） */
+/** 资产账户行 */
 @Composable
 private fun AccountRow(
     a: Account,
@@ -261,35 +344,42 @@ private fun AccountRow(
     val color = com.icost.android.ui.theme.IcoPalette.of(a.colorHex)
     Row(
         Modifier.fillMaxWidth().clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IosCircleIcon(IconLib.forKey(a.iconKey), color, 40)
+        IosCircleIcon(IconLib.forKey(a.iconKey), color, 42)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                a.name, fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                color = sem.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    a.name, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                    color = sem.textPrimary, maxLines = 1,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (!a.includeInAssets) {
+                    Spacer(Modifier.width(6.dp))
+                    Box(
+                        Modifier.clip(RoundedCornerShape(4.dp)).background(sem.cardBg2)
+                            .padding(horizontal = 5.dp, vertical = 1.dp)
+                    ) {
+                        Text("不计入", fontSize = 12.sp, color = sem.textSecondary)
+                    }
+                }
+            }
             if (a.bank.isNotBlank() && a.bank != a.name) {
                 Text(a.bank, fontSize = 15.sp, color = sem.textSecondary, maxLines = 1)
-            }
-            if (a.type != AccountType.CASH && a.type != AccountType.EXTERNAL) {
-                Text(a.type.label, fontSize = 14.sp, color = sem.textSecondary, maxLines = 1)
+            } else if (a.type != AccountType.CASH) {
+                Text(a.type.label, fontSize = 15.sp, color = sem.textSecondary, maxLines = 1)
             }
         }
         Spacer(Modifier.width(10.dp))
-        Text(
-            amountText, fontSize = 20.sp, fontWeight = FontWeight.Medium,
-            color = sem.textPrimary, maxLines = 1,
-        )
+        Text(amountText, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = sem.textPrimary)
     }
 }
 
 /** 信用账户行：右侧金额 + 可用额度两行 */
 @Composable
 private fun CreditRow(
-    vm: AppVm,
     a: Account,
     amountText: String,
     availableText: String,
@@ -299,29 +389,28 @@ private fun CreditRow(
     val color = com.icost.android.ui.theme.IcoPalette.of(a.colorHex)
     Row(
         Modifier.fillMaxWidth().clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IosCircleIcon(IconLib.forKey(a.iconKey), color, 40)
+        IosCircleIcon(IconLib.forKey(a.iconKey), color, 42)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 a.name, fontSize = 20.sp, fontWeight = FontWeight.Bold,
                 color = sem.textPrimary, maxLines = 1,
             )
-            if (a.bank.isNotBlank() && a.bank != a.name) {
-                Text(a.bank, fontSize = 15.sp, color = sem.textSecondary, maxLines = 1)
-            }
             Text(
-                "[信用卡] " + settleHint(a),
-                fontSize = 14.sp, color = sem.textSecondary, maxLines = 1,
+                (if (a.bank.isNotBlank()) "[" + a.bank + "] " else "") + settleHint(a),
+                fontSize = 15.sp, color = sem.textSecondary, maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 amountText, fontSize = 20.sp, fontWeight = FontWeight.Medium,
-                color = sem.textPrimary, maxLines = 1,
+                color = if (a.balance < 0) sem.textPrimary else sem.textPrimary,
+                maxLines = 1,
             )
             Spacer(Modifier.height(2.dp))
             Text("可用额度: " + availableText, fontSize = 14.sp, color = sem.textSecondary)
@@ -329,10 +418,10 @@ private fun CreditRow(
     }
 }
 
-/** 距离账单日的提示，比如「1天后出账」 */
+/** 「N天后还款」 */
 private fun settleHint(a: Account): String {
     val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)
     val billDay = 1
     val days = if (day < billDay) billDay - day else 31 - day + billDay
-    return "${days}天后出账"
+    return "${days}天后还款"
 }

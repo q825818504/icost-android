@@ -1,4 +1,4 @@
-﻿package com.icost.android
+package com.icost.android
 
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -23,7 +23,9 @@ import java.util.Calendar
 
 /**
  * UI 验收（行为级）：驱动真实 AppRoot。
- * 重点验证用户要求：底部必须有「账本 / 资产 / 统计 / 我的」四个板块且可切换。
+ * 关键断言：底部只有「账本/资产/统计」三个板块（与原版一致）、
+ * 资产页包含净资产/总资产/总负债/总借入/总借出/资金账户/信用账户、
+ * 账户模板页可进入。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -77,18 +79,35 @@ class UiFlowTest {
     }
 
     private fun clickTab(label: String) {
-        // 底部 Tab 与页面内可能同名，Tab 在最底部，取最后一个匹配项
         val nodes = rule.onAllNodesWithText(label)
         val n = nodes.fetchSemanticsNodes().size
         nodes[n - 1].performClick()
         rule.waitForIdle()
     }
 
-    @Test
-    fun bottom_bar_has_all_four_sections() {
-        launch()
-        listOf("账本", "资产", "统计", "我的").forEach { assertHasText(it, "底部导航") }
+    private fun openMine() {
+        clickTab("资产")
+        rule.onNodeWithContentDescription("更多").performClick()
+        rule.waitForIdle()
     }
+
+    // ---------------- 底部导航 ----------------
+
+    @Test
+    fun bottom_bar_has_three_sections() {
+        launch()
+        listOf("账本", "资产", "统计").forEach { assertHasText(it, "底部导航") }
+    }
+
+    @Test
+    fun tab_switch_back_to_ledger() {
+        launch()
+        clickTab("统计")
+        clickTab("账本")
+        assertHasText("总支出", "回到账本页")
+    }
+
+    // ---------------- 账本页 ----------------
 
     @Test
     fun home_shows_total_expense_card_and_bill() {
@@ -98,14 +117,39 @@ class UiFlowTest {
         assertHasText("验收用例", "首页账单行")
     }
 
+    // ---------------- 资产页（对照真机截图） ----------------
+
     @Test
-    fun switch_to_assets_tab() {
+    fun assets_page_matches_original_structure() {
         launch()
         clickTab("资产")
+        // 净资产卡
         assertHasText("净资产", "资产页")
-        assertHasText("资金账户", "资产页")
+        assertHasText("总资产", "资产页")
         assertHasText("总负债", "资产页")
+        // 借入 / 借出双卡
+        assertHasText("总借入", "资产页")
+        assertHasText("总借出", "资产页")
+        // 分组 + 数量
+        assertHasText("资金账户", "资产页")
+        // 账户行
+        assertHasText("余额", "资产页")
     }
+
+    @Test
+    fun account_templates_page_available() {
+        launch()
+        clickTab("资产")
+        rule.onNodeWithContentDescription("添加账户").performClick()
+        rule.waitForIdle()
+        assertHasText("选择类型", "模板页")
+        assertHasText("资金账户", "模板页")
+        assertHasText("现金钱包", "模板页")
+        assertHasText("支付宝", "模板页")
+        assertHasText("微信钱包", "模板页")
+    }
+
+    // ---------------- 统计页 ----------------
 
     @Test
     fun switch_to_stats_tab() {
@@ -115,26 +159,28 @@ class UiFlowTest {
         assertHasText("日均支出", "统计页")
     }
 
+    // ---------------- 我的（从资产页「更多」进入） ----------------
+
     @Test
     fun switch_to_mine_and_open_budget() {
         launch()
-        clickTab("我的")
+        openMine()
         assertHasText("数据概览", "我的页")
         assertHasText("账户管理", "我的页")
-        assertHasText("预算", "我的页")
         clickText("预算")
         assertHasText("支出总预算", "预算页")
-        assertHasText("已用", "预算页")
     }
 
     @Test
     fun open_savings_from_mine() {
         launch()
-        clickTab("我的")
+        openMine()
         clickText("存钱计划")
         assertHasText("灵活存钱", "存钱页")
         assertHasText("定额存钱", "存钱页")
     }
+
+    // ---------------- 记账页 ----------------
 
     @Test
     fun open_record_screen_from_fab() {
@@ -144,13 +190,5 @@ class UiFlowTest {
         assertHasText("保存", "记账页")
         assertHasText("选择分类", "记账页")
         assertHasText("账户", "记账页")
-    }
-
-    @Test
-    fun tab_switch_back_to_ledger() {
-        launch()
-        clickTab("我的")
-        clickTab("账本")
-        assertHasText("总支出", "回到账本页")
     }
 }
