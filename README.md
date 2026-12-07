@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| 安装包 | `dist/iCost-4.7.4-android-unlocked.apk`（签名 release） |
+| 安装包 | `dist/iCost-4.7.5-android-unlocked.apk`（签名 release） |
 | 包名 | `com.icost.android` |
-| 版本 | `4.7.4-android`（versionCode 47020） |
+| 版本 | `4.7.5-android`（versionCode 47020） |
 | 最低 / 目标 | Android 8.0 (26) / Android 14 (34) |
 | 技术栈 | Kotlin · Jetpack Compose · Material3 · 原生 SQLite |
 
@@ -114,7 +114,7 @@ isPremiumEnabled / hasIsPremiumEnabled / p_reloadVIPStatus / fetchShortVipStatus
 
 API 返回非 2xx 或超时 → 自动降级到通道 2，不会因为速率限制而检查失败。
 
-- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.4-android`）按数字段比较，大则提示更新
+- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.5-android`）按数字段比较，大则提示更新
 - **展示**：设置 → `更新` → `检查更新`；显示新版本号、更新说明、`下载并安装`
 - **下载**：系统 `DownloadManager` → `Android/data/com.icost.android/files/Download/updates/`
 - **安装**：`FileProvider` + `ACTION_VIEW` 调起系统安装器（需 `REQUEST_INSTALL_PACKAGES`）
@@ -181,7 +181,7 @@ keytool -genkeypair -v -keystore release.keystore -alias icost \
   -dname "CN=iCost Android, OU=Personal, O=iCost, L=Local, ST=Local, C=CN"
 ```
 
-安装：`adb install -r dist/iCost-4.7.4-android-unlocked.apk`，或传到手机点击安装。
+安装：`adb install -r dist/iCost-4.7.5-android-unlocked.apk`，或传到手机点击安装。
 
 ## 七、验收与验证
 
@@ -214,7 +214,7 @@ gradle testDebugUnitTest
 |---|---|
 | `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
 | `apksigner verify` | v2 通过，`CN=iCost Android`，RSA 2048 |
-| `aapt2 dump badging` | `com.icost.android` / `4.7.4-android` / minSdk 26 / targetSdk 34 |
+| `aapt2 dump badging` | `com.icost.android` / `4.7.5-android` / minSdk 26 / targetSdk 34 |
 | release APK | 10.02 MB |
 | assets | 6 个 JSON 数据集已打入 |
 

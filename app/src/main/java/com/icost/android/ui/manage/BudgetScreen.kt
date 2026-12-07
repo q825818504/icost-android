@@ -97,15 +97,15 @@ fun BudgetScreen(vm: AppVm, onBack: () -> Unit) {
                 Row(
                     Modifier.clip(RoundedCornerShape(8.dp)).background(sem.cardBg2)
                         .clickable { }
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("月", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("月", fontSize = 18.sp, fontWeight = FontWeight.Medium)
                     Icon(Icons.Outlined.KeyboardArrowDown, null, tint = sem.textSecondary,
                         modifier = Modifier.size(14.dp))
                 }
                 Spacer(Modifier.weight(1f))
-                Text("更多", fontSize = 15.sp, color = MaterialTheme.colorScheme.primary,
+                Text("更多", fontSize = 18.sp, color = Color(0xFF0A84FF),
                     modifier = Modifier.clickable { })
             }
         }
@@ -118,20 +118,20 @@ fun BudgetScreen(vm: AppVm, onBack: () -> Unit) {
                     .padding(14.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Fmt.yearMonth2(System.currentTimeMillis()) + " ⌄",
-                        fontSize = 11.sp, color = sem.textSecondary)
+                    Text(Fmt.yearMonth2(System.currentTimeMillis()) + " ⇄",
+                        fontSize = 15.sp, color = sem.textSecondary)
                     Spacer(Modifier.weight(1f))
-                    Text("设为默认", fontSize = 11.sp, color = sem.textSecondary)
+                    Text("设为默认", fontSize = 15.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(10.dp))
-                    Text("合计预算", fontSize = 11.sp, color = sem.textSecondary)
+                    Text("合计预算", fontSize = 15.sp, color = sem.textSecondary)
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("支出总预算", fontSize = 11.sp, color = sem.textSecondary)
+                Text("支出总预算", fontSize = 17.sp, color = sem.textSecondary)
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         if (totalBudget > 0) symbol + Fmt.money(totalBudget, 2) else "未设置",
-                        fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp,
+                        fontSize = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.4).sp,
                     )
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.Outlined.Edit, "修改", tint = sem.textSecondary,
@@ -139,16 +139,16 @@ fun BudgetScreen(vm: AppVm, onBack: () -> Unit) {
                 }
                 Spacer(Modifier.height(8.dp))
                 Row {
-                    Text("已用", fontSize = 11.sp, color = sem.textSecondary)
+                    Text("已用", fontSize = 17.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(4.dp))
-                    Text(symbol + Fmt.money(spentAll, 2), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text(symbol + Fmt.money(spentAll, 2), fontSize = 17.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(18.dp))
-                    Text("可用", fontSize = 11.sp, color = sem.textSecondary)
+                    Text("可用", fontSize = 17.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(4.dp))
                     Text(
                         symbol + Fmt.money((totalBudget - spentAll).coerceAtLeast(0.0), 2),
-                        fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                        color = if (spentAll > totalBudget) sem.expense else sem.textPrimary,
+                        fontSize = 17.sp,
+                        color = sem.textSecondary,
                     )
                 }
             }
@@ -170,40 +170,40 @@ fun BudgetScreen(vm: AppVm, onBack: () -> Unit) {
                         .padding(14.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IosCircleIcon(IconLib.forKey(cat.iconKey), color, 32)
-                        Spacer(Modifier.width(9.dp))
-                        Text(cat.name, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        IosCircleIcon(IconLib.forKey(cat.iconKey), color, 34)
+                        Spacer(Modifier.width(10.dp))
+                        Text(cat.name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         if (amount > 0) {
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(7.dp))
                             Text(
                                 "${(ratio * 100).toInt()}%",
-                                fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                                color = Color(0xFFFF9500),
+                                fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                                color = sem.expense,
                             )
                         }
                         Spacer(Modifier.weight(1f))
                         Text(
-                            if (amount > 0) "剩余 " + Fmt.money((amount - spent).coerceAtLeast(0.0), 2)
-                            else "剩余 0.00",
-                            fontSize = 11.sp, color = sem.textSecondary,
+                            if (amount > 0) "余额 " + Fmt.money((amount - spent).coerceAtLeast(0.0), 2)
+                            else "余额 0.00",
+                            fontSize = 15.sp, color = sem.textSecondary,
                         )
                         Icon(Icons.Outlined.ChevronRight, null, tint = sem.textTertiary,
                             modifier = Modifier.size(15.dp))
                     }
-                    Spacer(Modifier.height(7.dp))
-                    IosProgress(ratio, if (spent > amount && amount > 0) sem.expense else Color(0xFFFF9500), 5)
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(9.dp))
+                    IosProgress(ratio, if (spent > amount && amount > 0) sem.expense else Color(0xFFFF6B5B), 6)
+                    Spacer(Modifier.height(8.dp))
                     Row {
-                        Text("预算", fontSize = 10.5.sp, color = sem.textSecondary)
+                        Text("预算", fontSize = 15.sp, color = sem.textSecondary)
                         Spacer(Modifier.width(3.dp))
                         Text(
                             if (amount > 0) Fmt.money(amount, 2) else "未设置",
-                            fontSize = 10.5.sp, color = sem.textSecondary,
+                            fontSize = 15.sp, color = sem.textSecondary,
                         )
                         Spacer(Modifier.width(10.dp))
-                        Text("支出", fontSize = 10.5.sp, color = sem.textSecondary)
+                        Text("支出", fontSize = 15.sp, color = sem.textSecondary)
                         Spacer(Modifier.width(3.dp))
-                        Text(Fmt.money(spent, 2), fontSize = 10.5.sp, color = sem.textSecondary)
+                        Text(Fmt.money(spent, 2), fontSize = 15.sp, color = sem.textSecondary)
                     }
                 }
             }
