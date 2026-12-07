@@ -240,17 +240,54 @@ fun SettingsScreen(
                                     "发现新版本 " + r.latest!!.tag, fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                 )
-                                if (r.latest!!.notes.isNotBlank()) {
+                                val plain = plainNotes(r.latest!!.notes)
+                                if (plain.isNotBlank()) {
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        r.latest!!.notes.take(240), fontSize = 11.sp,
-                                        color = sem.textSecondary,
+                                        plain, fontSize = 11.sp,
+                                        color = sem.textSecondary, maxLines = 8,
                                     )
                                 }
                                 Spacer(Modifier.height(8.dp))
-                                Button(onClick = {
-                                    UpdateChecker.download(appCtx, r.latest!!)
-                                }) { Text("下载并安装") }
+                                var dlPct by remember { mutableStateOf(-1) }
+                                var dlMsg by remember { mutableStateOf("") }
+                                val rel = r.latest!!
+                                Button(
+                                    enabled = dlPct < 0,
+                                    onClick = {
+                                        dlPct = 0
+                                        dlMsg = ""
+                                        scope.launch {
+                                            try {
+                                                val f = UpdateChecker.downloadApk(appCtx, rel) { pct ->
+                                                    dlPct = pct
+                                                }
+                                                dlPct = 100
+                                                dlMsg = "下载完成，正在打开安装器…"
+                                                UpdateChecker.installApk(appCtx, f)
+                                            } catch (e: Exception) {
+                                                dlPct = -1
+                                                dlMsg = "下载失败：" + (e.message ?: "未知错误")
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Text(
+                                        when {
+                                            dlPct in 0..99 -> "下载中 $dlPct%"
+                                            dlPct == 100 -> "已下载"
+                                            else -> "下载并安装"
+                                        }
+                                    )
+                                }
+                                if (dlMsg.isNotBlank()) {
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        dlMsg, fontSize = 12.sp,
+                                        color = if (dlMsg.startsWith("下载失败"))
+                                            MaterialTheme.colorScheme.error else sem.textSecondary,
+                                    )
+                                }
                             }
                             else -> Text(
                                 "已是最新版本（v" + r.current + "）", fontSize = 12.sp,
@@ -285,7 +322,7 @@ fun SettingsScreen(
                         tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.width(10.dp))
                     Text("关于 iCost", fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text("4.7.2", fontSize = 12.sp, color = sem.textSecondary)
+                    Text("v" + com.icost.android.BuildConfig.VERSION_NAME, fontSize = 12.sp, color = sem.textSecondary)
                 }
             }
             Spacer(Modifier.height(30.dp))
@@ -480,7 +517,7 @@ fun AboutScreen(vm: AppVm, onClose: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("iCost for Android", fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("版本 4.7.2 · 全功能解锁版", fontSize = 12.sp,
+                    Text("版本 " + com.icost.android.BuildConfig.VERSION_NAME + " · 全功能解锁版", fontSize = 12.sp,
                         color = LocalIcoColors.current.textSecondary)
                 }
             }
@@ -509,4 +546,18 @@ fun AboutScreen(vm: AppVm, onClose: () -> Unit) {
             Spacer(Modifier.height(30.dp))
         }
     }
+}
+
+/** 把 Release 里的 Markdown 正文压成可读的纯文本（只取前几段） */
+private fun plainNotes(raw: String): String {
+    if (raw.isBlank()) return ""
+    val lines = raw.lineSequence()
+        .filterNot { it.trimStart().startsWith("```") }
+        .map { line ->
+            line.trimStart('#', '>', ' ', '-', '*', '|').trim()
+        }
+        .filter { it.isNotBlank() && !it.matches(Regex("^[-=]{3,}$")) }
+        .take(12)
+        .toList()
+    return lines.joinToString("\n").take(360)
 }

@@ -156,7 +156,7 @@ fun MineHubScreen(
                     IosDivider()
                     MenuRow("设置", "主题 · 货币 · 应用锁", Icons.Outlined.Settings) { onOpenSettings() }
                     IosDivider()
-                    MenuRow("关于 iCost", "4.7.2 Android", Icons.Outlined.Info) { onOpenAbout() }
+                    MenuRow("关于 iCost", "v" + com.icost.android.BuildConfig.VERSION_NAME, Icons.Outlined.Info) { onOpenAbout() }
                 }
             }
         }

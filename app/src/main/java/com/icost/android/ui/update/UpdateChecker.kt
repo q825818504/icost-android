@@ -1,18 +1,16 @@
 package com.icost.android.ui.update
 
-import android.app.DownloadManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -24,7 +22,7 @@ import java.net.URL
  *   2) 免 API: GET /releases/latest 跟随 302 取 tag              （只拿版本号）
  *              GET /releases/expanded_assets/{tag} 抓 .apk 链接   （拿下载地址）
  *
- * 下载：DownloadManager → 外部私有目录 → FileProvider → 系统安装器
+ * 下载：HttpURLConnection（跟随 302）→ 外部私有目录 → FileProvider → 系统安装器
  */
 object UpdateChecker {
 
@@ -178,48 +176,55 @@ object UpdateChecker {
         return 0
     }
 
-    /** 用系统 DownloadManager 下载 APK，完成后触发安装 */
-    fun download(context: Context, info: ReleaseInfo, onDone: (String) -> Unit = {}) {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "updates")
-        if (!dir.exists()) dir.mkdirs()
-        val target = File(dir, info.apkName.ifBlank { "icost-update.apk" })
-        if (target.exists()) target.delete()
+    /**
+     * 自己下载 APK，不走 DownloadManager。
+     * 旧实现的两个坑：setDestinationUri(file://) 在部分 ROM 失败；
+     * RECEIVER_NOT_EXPORTED 收不到系统广播 → 点下载没反应。
+     */
+    suspend fun downloadApk(
+        ctx: Context,
+        info: ReleaseInfo,
+        onProgress: (Int) -> Unit = {},
+    ): File = withContext(Dispatchers.IO) {
+        val dir = File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "updates").apply { mkdirs() }
+        val out = File(dir, info.apkName.ifBlank { "icost-update.apk" })
+        if (out.exists()) out.delete()
 
-        val req = DownloadManager.Request(Uri.parse(info.apkUrl)).apply {
-            setTitle("iCost ${info.tag}")
-            setDescription("正在下载更新…")
-            setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            setDestinationUri(Uri.fromFile(target))
-            setMimeType("application/vnd.android.package-archive")
-            setAllowedOverMetered(true)
-            setAllowedOverRoaming(true)
+        val conn = (URL(info.apkUrl).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = true
+            connectTimeout = 20000
+            readTimeout = 30000
+            setRequestProperty("User-Agent", "/")
         }
-        val id = dm.enqueue(req)
-
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(ctx: Context, intent: Intent) {
-                if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) == id) {
-                    runCatching { ctx.unregisterReceiver(this) }
-                    if (target.exists() && target.length() > 1024) {
-                        install(ctx, target)
-                        onDone("下载完成，正在安装")
-                    } else {
-                        onDone("下载失败，请到 Release 页面手动下载")
+        conn.connect()
+        val code = conn.responseCode
+        if (code !in 200..299) {
+            conn.disconnect()
+            throw IOException("下载失败：HTTP ")
+        }
+        val total = conn.contentLengthLong
+        var read = 0L
+        try {
+            conn.inputStream.use { ins ->
+                FileOutputStream(out).use { fos ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = ins.read(buf)
+                        if (n <= 0) break
+                        fos.write(buf, 0, n)
+                        read += n
+                        if (total > 0) onProgress(((read * 100) / total).toInt().coerceIn(0, 100))
                     }
                 }
             }
+        } finally {
+            conn.disconnect()
         }
-        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            context.registerReceiver(receiver, filter)
-        }
+        if (out.length() < 4096) throw IOException("下载的文件不完整（ B）")
+        out
     }
 
-    fun install(context: Context, apk: File) {
+    fun installApk(context: Context, apk: File) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
