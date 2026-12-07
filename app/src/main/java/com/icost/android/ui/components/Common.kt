@@ -105,7 +105,12 @@ fun EmojiBadge(emoji: String, color: Color, size: Int = 40) {
     }
 }
 
-/** 分类图标：原版彩色图标（Assets.car 提取）优先，否则用线性图标 */
+/**
+ * 分类图标：
+ *  - 默认用 iCost 原版线性图标（白色描边 + 分类色圆底），与 iOS 版一致
+ *  - useOriginalColor = true 时用原版彩色图标（原 PRO 的「彩色图标」）
+ *  - 都取不到时退回 Material 线性图标
+ */
 @Composable
 fun CategoryBadge(
     iconKey: String,
@@ -115,13 +120,13 @@ fun CategoryBadge(
     useOriginalColor: Boolean = false,
 ) {
     val color = runCatching { Color(android.graphics.Color.parseColor(colorHex)) }
-        .getOrDefault(Color(0xFFFF8C42))
+        .getOrDefault(Color(0xFFF0604F))
     if (emoji != null) {
         EmojiBadge(emoji, color, size)
         return
     }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     if (useOriginalColor) {
-        val ctx = androidx.compose.ui.platform.LocalContext.current
         val bmp = androidx.compose.runtime.remember(iconKey) {
             com.icost.android.ui.IconStore.bitmapByName(ctx, iconKey)
         }
@@ -138,6 +143,22 @@ fun CategoryBadge(
             }
             return
         }
+    }
+    // 原版线性图标：白色描边直接放在饱和色圆底上
+    val line = androidx.compose.runtime.remember(iconKey) {
+        com.icost.android.ui.IconStore.lineBitmapByName(ctx, iconKey)
+    }
+    if (line != null) {
+        Box(
+            modifier = Modifier.size(size.dp).clip(CircleShape).background(color),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.foundation.Image(
+                bitmap = line, contentDescription = null,
+                modifier = Modifier.size((size * 0.66).dp),
+            )
+        }
+        return
     }
     IconBadge(IconLib.forKey(iconKey), color, size, content = null)
 }

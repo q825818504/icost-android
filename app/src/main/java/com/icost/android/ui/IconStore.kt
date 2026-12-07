@@ -28,6 +28,7 @@ object IconStore {
     private var entries: List<Entry> = emptyList()
     private val byName = HashMap<String, Int>()
     private val cache = ConcurrentHashMap<Int, ImageBitmap>()
+    private val lineCache = ConcurrentHashMap<Int, ImageBitmap>()
 
     val all: List<Entry>
         get() = entries
@@ -80,8 +81,26 @@ object IconStore {
 
     /** 按 iconTypes 的 imageName 取位图 */
     fun bitmapByName(ctx: Context, imageName: String): ImageBitmap? {
+        ensureLoaded(ctx)
         val i = indexOfName(imageName) ?: return null
         return bitmap(ctx, i)
+    }
+
+    /** 线性（白色描边）版本：由彩色图标的深色描边层派生，用于还原原版 UI 样式 */
+    fun lineBitmap(ctx: Context, index: Int): ImageBitmap? {
+        lineCache[index]?.let { return it }
+        ensureLoaded(ctx)
+        return runCatching {
+            ctx.assets.open("icons_line/ln_%03d.webp".format(index)).use { ins ->
+                BitmapFactory.decodeStream(ins)?.asImageBitmap()
+            }
+        }.getOrNull()?.also { lineCache[index] = it }
+    }
+
+    fun lineBitmapByName(ctx: Context, imageName: String): ImageBitmap? {
+        ensureLoaded(ctx)
+        val i = indexOfName(imageName) ?: return null
+        return lineBitmap(ctx, i)
     }
 
     fun groupEntries(group: String): List<Entry> = entries.filter { it.group == group }
