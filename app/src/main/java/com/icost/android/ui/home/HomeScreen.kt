@@ -80,7 +80,7 @@ fun HomeScreen(
     }
     val days = remember(grouped) { grouped.keys.sortedDescending() }
 
-    Box(Modifier.fillMaxSize().background(if (sem.isDark) Color.Black else Color.White)) {
+    Box(Modifier.fillMaxSize().background(sem.pageBg)) {
         LazyColumn(
             Modifier.fillMaxSize().statusBarsPadding(),
             contentPadding = PaddingValues(bottom = 90.dp),
@@ -119,7 +119,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        vm.rangeTitle(), fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                        vm.rangeTitle(), fontSize = 17.sp, fontWeight = FontWeight.Medium,
                     )
                     Spacer(Modifier.width(4.dp))
                     IconButton(onClick = { vm.shiftRange(-1) }, modifier = Modifier.size(26.dp)) {
@@ -149,40 +149,41 @@ fun HomeScreen(
             item {
                 Column(
                     Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(sem.cardBg2)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(sem.cardBg)
                         .padding(16.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            Modifier.size(15.dp).clip(CircleShape)
-                                .background(sem.expense.copy(alpha = 0.16f)),
+                            Modifier.size(28.dp).clip(CircleShape)
+                                .background(sem.expense),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Box(Modifier.size(6.dp).clip(CircleShape).background(sem.expense))
+                            Text("¥", color = Color.White, fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold)
                         }
-                        Spacer(Modifier.width(6.dp))
-                        Text("总支出", fontSize = 12.sp, color = sem.expense,
-                            fontWeight = FontWeight.Medium)
+                        Spacer(Modifier.width(8.dp))
+                        Text("总支出", fontSize = 17.sp, color = sem.expense,
+                            fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
                         symbol + Fmt.money(vm.expense, 2),
-                        fontSize = 32.sp, fontWeight = FontWeight.Bold,
-                        letterSpacing = (-1).sp, color = sem.textPrimary,
+                        fontSize = 34.sp, fontWeight = FontWeight.Bold,
+                        letterSpacing = (-1.2).sp, color = sem.textPrimary,
                     )
                     Spacer(Modifier.height(8.dp))
                     Row {
-                        Text("总收入", fontSize = 12.sp, color = sem.textSecondary)
-                        Spacer(Modifier.width(4.dp))
-                        Text(symbol + Fmt.money(vm.income, 2), fontSize = 12.sp,
+                        Text("总收入", fontSize = 15.sp, color = sem.textSecondary)
+                        Spacer(Modifier.width(5.dp))
+                        Text(symbol + Fmt.money(vm.income, 2), fontSize = 15.sp,
                             color = sem.textPrimary, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.width(18.dp))
-                        Text("结余", fontSize = 12.sp, color = sem.textSecondary)
-                        Spacer(Modifier.width(4.dp))
+                        Text("结余", fontSize = 15.sp, color = sem.textSecondary)
+                        Spacer(Modifier.width(5.dp))
                         Text(
                             symbol + Fmt.money(vm.income - vm.expense, 2),
-                            fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                            fontSize = 15.sp, fontWeight = FontWeight.Medium,
                             color = if (vm.income - vm.expense >= 0) sem.textPrimary else sem.expense,
                         )
                     }
@@ -194,8 +195,7 @@ fun HomeScreen(
                                 Modifier.padding(end = 4.dp).size(if (i == 0) 10.dp else 4.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (i == 0) MaterialTheme.colorScheme.primary
-                                        else sem.textTertiary
+                                        if (i == 0) sem.gold else sem.textTertiary
                                     ),
                             )
                         }

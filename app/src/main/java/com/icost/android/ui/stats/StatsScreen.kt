@@ -103,7 +103,7 @@ fun StatsScreen(vm: AppVm) {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("统计", fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+                Text("统计", fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp)
                 Spacer(Modifier.weight(1f))
                 IosAvatar(30) { }
             }
@@ -140,19 +140,13 @@ fun StatsScreen(vm: AppVm) {
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { vm.shiftRange(-1) }, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Outlined.ChevronLeft, null, tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp))
-                }
+                BlueCircleArrow(left = true) { vm.shiftRange(-1) }
                 Text(
-                    vm.rangeTitle(), fontSize = 13.sp,
+                    vm.rangeTitle(), fontSize = 18.sp, color = sem.textSecondary,
                     modifier = Modifier.weight(1f),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
-                IconButton(onClick = { vm.shiftRange(1) }, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp))
-                }
+                BlueCircleArrow(left = false) { vm.shiftRange(1) }
             }
         }
 
@@ -169,7 +163,7 @@ fun StatsScreen(vm: AppVm) {
                         Color(0xFFFFCC00), 18,
                     )
                     Spacer(Modifier.width(5.dp))
-                    Text("收支统计", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("收支统计", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     Icon(Icons.Outlined.ChevronRight, null, tint = sem.textTertiary,
                         modifier = Modifier.size(16.dp))
@@ -202,7 +196,7 @@ fun StatsScreen(vm: AppVm) {
                     Spacer(Modifier.width(5.dp))
                     Text(
                         (if (type == RecordType.EXPENSE) "支出" else "收入") + "分类详情",
-                        fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                        fontSize = 18.sp, fontWeight = FontWeight.Bold,
                     )
                 }
                 Spacer(Modifier.height(6.dp))
@@ -265,17 +259,17 @@ private fun FilterPill(label: String, onClick: () -> Unit) {
 private fun StatBox(label: String, value: String, modifier: Modifier) {
     val sem = LocalIcoColors.current
     Column(
-        modifier.clip(RoundedCornerShape(10.dp)).background(sem.cardBg2)
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+        modifier.clip(RoundedCornerShape(10.dp)).background(sem.pageBg)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 10.5.sp, color = sem.textSecondary)
-            Spacer(Modifier.width(2.dp))
+            Text(label, fontSize = 17.sp, color = sem.textSecondary)
+            Spacer(Modifier.width(3.dp))
             Icon(Icons.Outlined.ChevronRight, null, tint = sem.textTertiary,
-                modifier = Modifier.size(11.dp))
+                modifier = Modifier.size(14.dp))
         }
-        Spacer(Modifier.height(3.dp))
-        Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Spacer(Modifier.height(6.dp))
+        Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
@@ -346,5 +340,20 @@ private fun DonutWithLabels(
             )
             angle += sweep
         }
+    }
+}
+
+/** 统计页的蓝色圆形翻页按钮（原版 #007AFF 实心圆 + 白色箭头） */
+@Composable
+private fun BlueCircleArrow(left: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(30.dp).clip(CircleShape).background(Color(0xFF007AFF))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (left) Icons.Outlined.ChevronLeft else Icons.Outlined.ChevronRight,
+            null, tint = Color.White, modifier = Modifier.size(20.dp),
+        )
     }
 }

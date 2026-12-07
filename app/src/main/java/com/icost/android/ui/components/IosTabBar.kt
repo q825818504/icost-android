@@ -47,7 +47,7 @@ fun IosBottomBar(
     val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
     Column(
         Modifier.fillMaxWidth()
-            .background(if (sem.isDark) Color(0xFF1C1C1E) else Color.White)
+            .background(if (sem.isDark) Color(0xFF1C1C1C) else Color.White)
     ) {
         // 顶部细分隔线
         Box(

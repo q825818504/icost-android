@@ -131,8 +131,7 @@ fun AppRoot(vm: AppVm) {
         },
     ) {
         Scaffold(
-            containerColor = if (com.icost.android.ui.theme.LocalIcoColors.current.isDark)
-                Color.Black else Color.White,
+            containerColor = com.icost.android.ui.theme.LocalIcoColors.current.pageBg,
             bottomBar = {
                 IosBottomBar(mainTabs, tab) { tab = it }
             },

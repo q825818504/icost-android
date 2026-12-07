@@ -270,16 +270,16 @@ class Db(private val context: Context) : SQLiteOpenHelper(context, NAME, null, V
     private fun insert(db: SQLiteDatabase, table: String, cv: ContentValues): Long =
         db.insert(table, null, cv)
 
-    // 调色板（与 iCost 的彩色图标风格一致）
+    // 调色板（取自 iCost 原图实测的分类图标底色）
     val expensePalette = listOf(
-        "#FF8C42", "#F2542D", "#E5383B", "#FFB627", "#F9A03F", "#F7B267",
-        "#2A9D8F", "#43AA8B", "#4D908E", "#577590", "#277DA1", "#457B9D",
-        "#6D597A", "#8E7DBE", "#B56576", "#C77DFF", "#E56B6F", "#EF476F",
-        "#06D6A0", "#118AB2", "#073B4C", "#FFD166", "#F78C6B", "#90BE6D", "#A8DADC"
+        "#F0604F", "#F4776B", "#F6AA51", "#FAC74E", "#395B64", "#4E8098",
+        "#66A182", "#8CB369", "#B5651D", "#8E6C88", "#5D6D7E", "#4164BA",
+        "#5AA9E6", "#9B7EDE", "#E56B8C", "#57C4A3", "#A8A33A", "#C97B63",
+        "#708090", "#D9A441", "#EF5441", "#E88A5B", "#7BA05B", "#6D8B96", "#B08BBB"
     )
-    val incomePalette = listOf("#2A9D8F", "#43AA8B", "#52B788", "#74C69D", "#95D5B2", "#40916C", "#1B4332")
-    val accountPalette = listOf("#4A6FA5", "#FF8C42", "#2A9D8F", "#8E7DBE", "#E56B6F", "#577590", "#F4A261")
-    val tagPalette = listOf("#8C8C8C", "#4A6FA5", "#E56B6F", "#2A9D8F", "#F4A261", "#8E7DBE")
+    val incomePalette = listOf("#34C759", "#57C4A3", "#66A182", "#8CB369", "#30B27A", "#2E9E6B", "#1E7A54")
+    val accountPalette = listOf("#4164BA", "#F0604F", "#395B64", "#9B7EDE", "#E56B8C", "#5D6D7E", "#F6AA51")
+    val tagPalette = listOf("#999999", "#4164BA", "#F0604F", "#66A182", "#F6AA51", "#9B7EDE")
 
     fun seedHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 }

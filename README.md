@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| 安装包 | `dist/iCost-4.7.3-android-unlocked.apk`（签名 release） |
+| 安装包 | `dist/iCost-4.7.4-android-unlocked.apk`（签名 release） |
 | 包名 | `com.icost.android` |
-| 版本 | `4.7.3-android`（versionCode 47020） |
+| 版本 | `4.7.4-android`（versionCode 47020） |
 | 最低 / 目标 | Android 8.0 (26) / Android 14 (34) |
 | 技术栈 | Kotlin · Jetpack Compose · Material3 · 原生 SQLite |
 
@@ -50,6 +50,36 @@
 - 右下橙色圆形 FAB：记一笔
 - `我的` Tab 汇集：预算 / 存钱计划 / 账单搜索 / 周期记账 / 账户·分类·标签·账本管理 / 导出 / 设置 / 关于
 
+### 从 1242×2208 原图逐像素实测的规格
+
+不是"看起来差不多"，是把 App Store 原图放大到 1:1 后量出来的（1pt = 2.244px）：
+
+| 元素 | 实测值 | 实现值 |
+|---|---|---|
+| 页面底色 | `#F4F4F4` | `pageBg` |
+| 卡片底色 | `#FFFFFF` | `cardBg` |
+| 卡片圆角 | 26px ≈ 12pt | `12.dp` |
+| 主文字 / 次文字 | `#000000` / `#999999` | 同 |
+| 分割线 | `#ECECEC` | 同 |
+| 珊瑚红（总支出/餐饮图标） | `#EF5441` / `#F0604F` | 同 |
+| 橙（交通图标） | `#F6AA51` | 同 |
+| 金（页指示点） | `#FAC74E` | 同 |
+| 深青（待报销标签底） | `#395B64` | 同 |
+| 深色底 / 卡片 / 次级 | `#111111` / `#1C1C1C` / `#232323` | 同 |
+| 页面标题「账本/资产/统计」 | 67px ≈ 30pt Bold | `30.sp` |
+| 总支出大金额 | 75px ≈ 34pt Bold | `34.sp` |
+| 净资产大金额 | 85px ≈ 36pt Bold | `36.sp` |
+| 账单分类名 | 45px ≈ 20pt Bold | `20.sp` |
+| 账单金额 | 20pt Medium | `20.sp` |
+| 账单时间·备注·账户 | 15pt 灰 | `15.sp` |
+| 日期分组头 | 15pt 灰 | `15.sp` |
+| 统计格子标签 / 数值 | 17pt / 22pt Bold | 同 |
+| 分段控件文字 | 17pt，高 38pt | 同 |
+| 分类图标圆 | 40pt，彩色实心 + 白色图形 | `40.dp` |
+| 账单行内边距 | 垂直 14dp / 水平 16dp | 同 |
+
+配色与尺寸都写进了 `ui/theme/Theme.kt` 的 `IcoSemantic` / `IcoPalette`，改一处全局生效。
+
 ## 二、付费限制是怎么取消的
 
 原版付费链路（从 4.7.2 主二进制逆向确认）：
@@ -84,7 +114,7 @@ isPremiumEnabled / hasIsPremiumEnabled / p_reloadVIPStatus / fetchShortVipStatus
 
 API 返回非 2xx 或超时 → 自动降级到通道 2，不会因为速率限制而检查失败。
 
-- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.3-android`）按数字段比较，大则提示更新
+- **比较**：`tag_name`（如 `v4.7.2.1`）与当前 `versionName`（`4.7.4-android`）按数字段比较，大则提示更新
 - **展示**：设置 → `更新` → `检查更新`；显示新版本号、更新说明、`下载并安装`
 - **下载**：系统 `DownloadManager` → `Android/data/com.icost.android/files/Download/updates/`
 - **安装**：`FileProvider` + `ACTION_VIEW` 调起系统安装器（需 `REQUEST_INSTALL_PACKAGES`）
@@ -151,7 +181,7 @@ keytool -genkeypair -v -keystore release.keystore -alias icost \
   -dname "CN=iCost Android, OU=Personal, O=iCost, L=Local, ST=Local, C=CN"
 ```
 
-安装：`adb install -r dist/iCost-4.7.3-android-unlocked.apk`，或传到手机点击安装。
+安装：`adb install -r dist/iCost-4.7.4-android-unlocked.apk`，或传到手机点击安装。
 
 ## 七、验收与验证
 
@@ -184,7 +214,7 @@ gradle testDebugUnitTest
 |---|---|
 | `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
 | `apksigner verify` | v2 通过，`CN=iCost Android`，RSA 2048 |
-| `aapt2 dump badging` | `com.icost.android` / `4.7.3-android` / minSdk 26 / targetSdk 34 |
+| `aapt2 dump badging` | `com.icost.android` / `4.7.4-android` / minSdk 26 / targetSdk 34 |
 | release APK | 10.02 MB |
 | assets | 6 个 JSON 数据集已打入 |
 

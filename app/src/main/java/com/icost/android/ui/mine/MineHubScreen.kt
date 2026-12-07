@@ -82,7 +82,7 @@ fun MineHubScreen(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("我的", fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+                Text("我的", fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp)
                 Spacer(Modifier.weight(1f))
                 IosAvatar(30) { onOpenSettings() }
             }
@@ -190,8 +190,8 @@ private fun MenuRow(title: String, sub: String, icon: ImageVector, onClick: () -
         Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp)
-            Text(sub, fontSize = 11.sp, color = sem.textSecondary)
+            Text(title, fontSize = 17.sp)
+            Text(sub, fontSize = 13.sp, color = sem.textSecondary)
         }
         Icon(Icons.Outlined.ChevronRight, null, tint = sem.textTertiary,
             modifier = Modifier.size(16.dp))

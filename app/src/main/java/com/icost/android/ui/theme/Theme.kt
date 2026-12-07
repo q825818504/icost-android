@@ -15,80 +15,96 @@ import com.icost.android.ui.DarkMode
 import com.icost.android.ui.ThemeColor
 
 /**
- * 语义色板 —— 完全取自 iOS / iCost 截图实测：
- * 浅色 背景白、分组底 #F2F2F7、卡片白、分割线 #E5E5EA、次要文字 #8E8E93
- * 深色 背景纯黑、卡片 #1C1C1E、次级卡片 #2C2C2E、分割线 #38383A
+ * iCost 实测色板（从 App Store 1242×2208 原图逐像素采样）：
+ *
+ * 浅色：页面底 #F4F4F4 · 卡片 #FFFFFF · 主文字 #000000 · 次文字 #999999
+ *      分隔线 #ECECEC · 卡片内次级 #F0F0F0
+ *      珊瑚红 #EF5441 / 图标红 #F0604F · 橙 #F6AA51 · 金 #FAC74E · 深青 #395B64
+ * 深色：页面底 #111111 · 卡片 #1C1C1C · 次级 #232323 · 次文字 #666666 · 高亮红 #FD7C64
  */
 data class IcoSemantic(
     val expense: Color,
     val income: Color,
     val transfer: Color,
     val cardBg: Color,
-    val cardBg2: Color,      // 卡片内的次级块
-    val groupedBg: Color,    // 分组列表底色
+    val cardBg2: Color,      // 卡片内次级块
+    val pageBg: Color,       // 页面底色（分组列表底）
     val divider: Color,
     val textPrimary: Color,
     val textSecondary: Color,
     val textTertiary: Color,
+    val red: Color,          // 原版珊瑚红
+    val orange: Color,
+    val gold: Color,
+    val deepTeal: Color,
     val isDark: Boolean,
 )
 
 val LocalIcoColors = staticCompositionLocalOf {
     IcoSemantic(
-        expense = Color(0xFFFF3B30),
+        expense = Color(0xFFEF5441),
         income = Color(0xFF34C759),
         transfer = Color(0xFF007AFF),
         cardBg = Color(0xFFFFFFFF),
-        cardBg2 = Color(0xFFF2F2F7),
-        groupedBg = Color(0xFFF2F2F7),
-        divider = Color(0xFFE5E5EA),
+        cardBg2 = Color(0xFFF0F0F0),
+        pageBg = Color(0xFFF4F4F4),
+        divider = Color(0xFFECECEC),
         textPrimary = Color(0xFF000000),
-        textSecondary = Color(0xFF8E8E93),
-        textTertiary = Color(0xFFC7C7CC),
+        textSecondary = Color(0xFF999999),
+        textTertiary = Color(0xFFBFBFBF),
+        red = Color(0xFFEF5441),
+        orange = Color(0xFFF6AA51),
+        gold = Color(0xFFFAC74E),
+        deepTeal = Color(0xFF395B64),
         isDark = false,
     )
 }
 
-/** iOS 系统色（分类图标底色等直接用这些） */
-object IosColor {
-    val red = Color(0xFFFF3B30)
-    val orange = Color(0xFFFF9500)
-    val yellow = Color(0xFFFFCC00)
-    val green = Color(0xFF34C759)
-    val mint = Color(0xFF00C7BE)
-    val teal = Color(0xFF30B0C7)
-    val cyan = Color(0xFF32ADE6)
-    val blue = Color(0xFF007AFF)
-    val indigo = Color(0xFF5856D6)
-    val purple = Color(0xFFAF52DE)
-    val pink = Color(0xFFFF2D55)
-    val brown = Color(0xFFA2845E)
-    val gray = Color(0xFF8E8E93)
-    val darkGray = Color(0xFF636366)
+/** 原版分类图标底色（从截图中同一分类的圆形取样） */
+object IcoPalette {
+    val red = Color(0xFFF0604F)
+    val coral = Color(0xFFF4776B)
+    val orange = Color(0xFFF6AA51)
+    val gold = Color(0xFFFAC74E)
+    val deepTeal = Color(0xFF395B64)
+    val teal = Color(0xFF4E8098)
+    val green = Color(0xFF66A182)
+    val sage = Color(0xFF8CB369)
+    val brown = Color(0xFFB5651D)
+    val plum = Color(0xFF8E6C88)
+    val slate = Color(0xFF5D6D7E)
+    val blue = Color(0xFF4164BA)
+    val sky = Color(0xFF5AA9E6)
+    val purple = Color(0xFF9B7EDE)
+    val pink = Color(0xFFE56B8C)
+    val mint = Color(0xFF57C4A3)
+    val olive = Color(0xFFA8A33A)
+    val clay = Color(0xFFC97B63)
+    val steel = Color(0xFF708090)
+    val mustard = Color(0xFFD9A441)
 
-    val palette = listOf(
-        red, orange, yellow, green, mint, cyan, blue, indigo, purple, pink, brown, gray
+    val list = listOf(
+        red, coral, orange, gold, deepTeal, teal, green, sage,
+        brown, plum, slate, blue, sky, purple, pink, mint,
+        olive, clay, steel, mustard,
     )
 
-    fun of(hex: String): Color = runCatching { Color(android.graphics.Color.parseColor(hex)) }
-        .getOrDefault(orange)
+    /** 兼容旧的 hex 字符串入口 */
+    fun of(hex: String): Color =
+        runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(red)
 }
 
-/**
- * iCost 排版：大标题 28 Bold / 卡片大数字 34 Bold / 正文 15 / 辅助 11
- * 数字统一 tabular 风格（这里用系统字体 + Medium 权重模拟）
- */
 val IcoTypography = Typography(
-    displayLarge = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
-    displayMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
-    headlineMedium = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+    displayLarge = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp),
+    displayMedium = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp),
+    headlineMedium = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
     titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
-    bodyLarge = TextStyle(fontSize = 15.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp),
-    bodySmall = TextStyle(fontSize = 13.sp),
-    labelMedium = TextStyle(fontSize = 12.sp),
-    labelSmall = TextStyle(fontSize = 11.sp),
+    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+    bodyLarge = TextStyle(fontSize = 17.sp),
+    bodyMedium = TextStyle(fontSize = 15.sp),
+    bodySmall = TextStyle(fontSize = 14.sp),
+    labelMedium = TextStyle(fontSize = 13.sp),
+    labelSmall = TextStyle(fontSize = 12.sp),
 )
 
 @Composable
@@ -102,23 +118,22 @@ fun IcostTheme(
         DarkMode.LIGHT -> false
         DarkMode.DARK -> true
     }
-    // iCost 主色：浅色模式用橙色（可换主题），深色模式用系统的 #FF9F0A
-    val accent = if (dark) themeColor.color else themeColor.color
+    val accent = themeColor.color
     val scheme = if (dark) {
         darkColorScheme(
             primary = accent,
             onPrimary = Color.White,
-            primaryContainer = accent.copy(alpha = 0.20f),
+            primaryContainer = accent.copy(alpha = 0.22f),
             onPrimaryContainer = accent,
             secondary = accent,
-            background = Color(0xFF000000),
+            background = Color(0xFF111111),
             onBackground = Color(0xFFFFFFFF),
-            surface = Color(0xFF1C1C1E),
+            surface = Color(0xFF1C1C1C),
             onSurface = Color(0xFFFFFFFF),
-            surfaceVariant = Color(0xFF2C2C2E),
-            onSurfaceVariant = Color(0xFF8E8E93),
-            outline = Color(0xFF38383A),
-            error = Color(0xFFFF453A),
+            surfaceVariant = Color(0xFF232323),
+            onSurfaceVariant = Color(0xFF888888),
+            outline = Color(0xFF2C2C2C),
+            error = Color(0xFFFD7C64),
         )
     } else {
         lightColorScheme(
@@ -127,27 +142,31 @@ fun IcostTheme(
             primaryContainer = accent.copy(alpha = 0.12f),
             onPrimaryContainer = accent,
             secondary = accent,
-            background = Color(0xFFFFFFFF),
+            background = Color(0xFFF4F4F4),
             onBackground = Color(0xFF000000),
             surface = Color(0xFFFFFFFF),
             onSurface = Color(0xFF000000),
-            surfaceVariant = Color(0xFFF2F2F7),
-            onSurfaceVariant = Color(0xFF8E8E93),
-            outline = Color(0xFFE5E5EA),
-            error = Color(0xFFFF3B30),
+            surfaceVariant = Color(0xFFF0F0F0),
+            onSurfaceVariant = Color(0xFF999999),
+            outline = Color(0xFFECECEC),
+            error = Color(0xFFEF5441),
         )
     }
     val sem = IcoSemantic(
-        expense = if (dark) Color(0xFFFF453A) else Color(0xFFFF3B30),
+        expense = if (dark) Color(0xFFFD7C64) else Color(0xFFEF5441),
         income = if (dark) Color(0xFF30D158) else Color(0xFF34C759),
-        transfer = if (dark) Color(0xFF0A84FF) else Color(0xFF007AFF),
-        cardBg = if (dark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF),
-        cardBg2 = if (dark) Color(0xFF2C2C2E) else Color(0xFFF2F2F7),
-        groupedBg = if (dark) Color(0xFF000000) else Color(0xFFF2F2F7),
-        divider = if (dark) Color(0xFF38383A) else Color(0xFFE5E5EA),
+        transfer = if (dark) Color(0xFF5AA9E6) else Color(0xFF007AFF),
+        cardBg = if (dark) Color(0xFF1C1C1C) else Color(0xFFFFFFFF),
+        cardBg2 = if (dark) Color(0xFF232323) else Color(0xFFF0F0F0),
+        pageBg = if (dark) Color(0xFF111111) else Color(0xFFF4F4F4),
+        divider = if (dark) Color(0xFF2C2C2C) else Color(0xFFECECEC),
         textPrimary = if (dark) Color(0xFFFFFFFF) else Color(0xFF000000),
-        textSecondary = if (dark) Color(0xFF8E8E93) else Color(0xFF8E8E93),
-        textTertiary = if (dark) Color(0xFF48484A) else Color(0xFFC7C7CC),
+        textSecondary = if (dark) Color(0xFF888888) else Color(0xFF999999),
+        textTertiary = if (dark) Color(0xFF555555) else Color(0xFFBFBFBF),
+        red = if (dark) Color(0xFFFD7C64) else Color(0xFFEF5441),
+        orange = Color(0xFFF6AA51),
+        gold = Color(0xFFFAC74E),
+        deepTeal = Color(0xFF395B64),
         isDark = dark,
     )
     androidx.compose.runtime.CompositionLocalProvider(LocalIcoColors provides sem) {

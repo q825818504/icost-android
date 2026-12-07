@@ -44,7 +44,7 @@ import com.icost.android.ui.theme.LocalIcoColors
 @Composable
 fun IosCard(
     modifier: Modifier = Modifier,
-    radius: Int = 14,
+    radius: Int = 12,
     color: Color? = null,
     onClick: (() -> Unit)? = null,
     padding: Int = 14,
@@ -90,9 +90,9 @@ fun IosPageHeader(
         if (left != null) left()
         Text(
             title,
-            fontSize = 28.sp,
+            fontSize = 30.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.5).sp,
+            letterSpacing = (-0.6).sp,
             modifier = Modifier.padding(start = if (left != null) 8.dp else 0.dp),
         )
         Spacer(Modifier.weight(1f))
@@ -183,18 +183,18 @@ fun <T> IosSegmented(
 ) {
     val sem = LocalIcoColors.current
     Row(
-        modifier.clip(RoundedCornerShape(9.dp)).background(sem.cardBg2).padding(2.dp),
+        modifier.clip(RoundedCornerShape(10.dp)).background(sem.cardBg2).padding(3.dp),
     ) {
         options.forEach { (v, label) ->
             val on = v == selected
             Box(
-                Modifier.clip(RoundedCornerShape(7.dp))
-                    .background(if (on) (if (sem.isDark) Color(0xFF636366) else Color.White) else Color.Transparent)
+                Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(if (on) (if (sem.isDark) Color(0xFF3A3A3A) else Color.White) else Color.Transparent)
                     .clickable { onSelect(v) }
-                    .padding(horizontal = 13.dp, vertical = 5.dp),
+                    .padding(horizontal = 20.dp, vertical = 9.dp),
             ) {
                 Text(
-                    label, fontSize = 12.5.sp,
+                    label, fontSize = 17.sp,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (on) sem.textPrimary else sem.textSecondary,
                 )

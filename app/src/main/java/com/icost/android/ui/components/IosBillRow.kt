@@ -40,10 +40,10 @@ import com.icost.android.util.Fmt
 import java.io.File
 
 /**
- * iCost 账单行（对照 App Store 首页截图逐项复刻）：
- *   [彩色圆图标]  分类名                                   -¥305.00
- *                 00:52 备注                                 账户名
- *                 [图片缩略图…]
+ * iCost 账单行 —— 尺寸取自 1242×2208 原图实测：
+ *   图标 40pt 彩色圆 + 白色填充图形
+ *   分类名 20pt Bold / 时间·备注 15pt 灰 / 金额 20pt Medium / 账户 15pt 灰
+ *   行内垂直留白 14dp
  */
 @Composable
 fun IosBillRow(
@@ -56,11 +56,10 @@ fun IosBillRow(
     val cat = vm.categoryById(bill.categoryId)
     val symbol = com.icost.android.ui.Currencies.symbol(vm.settings.currency)
 
-    val isExpense = bill.type == RecordType.EXPENSE
     val isIncome = bill.type == RecordType.INCOME
     val amountColor = when {
         isIncome -> sem.income
-        isExpense -> sem.textPrimary
+        bill.type == RecordType.EXPENSE -> sem.textPrimary
         else -> sem.transfer
     }
     val sign = when (bill.type) {
@@ -74,12 +73,11 @@ fun IosBillRow(
         else -> cat?.name ?: "未分类"
     }
     val iconColor = if (bill.type == RecordType.TRANSFER) sem.transfer
-    else runCatching { Color(android.graphics.Color.parseColor(cat?.colorHex ?: "#FF9500")) }
-        .getOrDefault(Color(0xFFFF9500))
+    else com.icost.android.ui.theme.IcoPalette.of(cat?.colorHex ?: "#F0604F")
 
     Row(
         Modifier.fillMaxWidth().clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.Top,
     ) {
         IosCircleIcon(
@@ -88,54 +86,56 @@ fun IosBillRow(
             color = iconColor,
             size = 40,
         )
-        Spacer(Modifier.width(11.dp))
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    title, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                    title, fontSize = 20.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = sem.textPrimary,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (bill.reimbursable) {
-                    Spacer(Modifier.width(5.dp))
-                    IosPill("待报销", Color(0xFF34C759))
+                    Spacer(Modifier.width(6.dp))
+                    IosPill("待报销", sem.deepTeal, filled = true, fontSize = 12)
                 }
                 if (bill.excludeFromBudget) {
-                    Spacer(Modifier.width(4.dp))
-                    IosPill("不计预算", sem.textSecondary)
+                    Spacer(Modifier.width(5.dp))
+                    IosPill("不计预算", sem.textSecondary, fontSize = 12)
                 }
             }
-            Spacer(Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (bill.note.isNotBlank() || true) {
+                Spacer(Modifier.height(3.dp))
+                val sub = buildString {
+                    append(Fmt.timeLabel(bill.date))
+                    if (bill.note.isNotBlank()) { append(" · "); append(bill.note) }
+                }
                 Text(
-                    Fmt.timeLabel(bill.date) + if (bill.note.isNotBlank()) "  " + bill.note else "",
-                    fontSize = 11.sp, color = sem.textSecondary,
+                    sub, fontSize = 15.sp, color = sem.textSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            // 图片缩略图
+            // 图片缩略图（原版 39pt 圆角 6dp，间距 4dp）
             val imgs = bill.imagePath.split(",").filter { it.isNotBlank() }
             if (imgs.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    imgs.take(3).forEach { path ->
-                        ThumbImage(path)
-                    }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    imgs.take(3).forEach { path -> ThumbImage(path) }
                 }
             }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 sign + symbol + Fmt.money(bill.amount, 2).removePrefix(symbol),
-                fontSize = 15.sp, fontWeight = FontWeight.Medium, color = amountColor,
+                fontSize = 20.sp, fontWeight = FontWeight.Medium, color = amountColor,
                 maxLines = 1,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 if (bill.type == RecordType.TRANSFER) "转账"
                 else vm.accountName(bill.accountId),
-                fontSize = 11.sp, color = sem.textSecondary, maxLines = 1,
+                fontSize = 15.sp, color = sem.textSecondary, maxLines = 1,
             )
         }
     }
@@ -153,18 +153,20 @@ private fun ThumbImage(path: String) {
         Image(
             bitmap = bmp, contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(6.dp)),
+            modifier = Modifier.size(39.dp).clip(RoundedCornerShape(6.dp)),
         )
     } else {
         Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(6.dp))
-                .background(LocalIcoColors.current.cardBg2),
+            Modifier.size(39.dp).clip(RoundedCornerShape(6.dp)).background(LocalIcoColors.current.cardBg2),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Outlined.Image, null, tint = LocalIcoColors.current.textTertiary, modifier = Modifier.size(16.dp)) }
+        ) {
+            Icon(Icons.Outlined.Image, null, tint = LocalIcoColors.current.textTertiary,
+                modifier = Modifier.size(15.dp))
+        }
     }
 }
 
-/** 日期分组标题：`09/08 星期五` …… `支出: ¥305.00 ⌄` */
+/** 日期分组标题：`09/08 星期五` …… `支出: ¥305.00 ⌄`（原版 15pt 灰） */
 @Composable
 fun IosDayHeader(
     dayLabel: String,
@@ -177,22 +179,22 @@ fun IosDayHeader(
     val sem = LocalIcoColors.current
     Row(
         Modifier.fillMaxWidth().clickable { onToggle() }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(dayLabel, fontSize = 12.sp, color = sem.textSecondary, fontWeight = FontWeight.Medium)
+        Text(dayLabel, fontSize = 15.sp, color = sem.textSecondary, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
         if (expense > 0) {
-            Text("支出: ${symbol}${Fmt.money(expense, 2)}", fontSize = 11.sp, color = sem.textSecondary)
+            Text("支出: ${symbol}${Fmt.money(expense, 2)}", fontSize = 14.sp, color = sem.textSecondary)
         }
         if (income > 0) {
             Spacer(Modifier.width(8.dp))
-            Text("收入: ${symbol}${Fmt.money(income, 2)}", fontSize = 11.sp, color = sem.textSecondary)
+            Text("收入: ${symbol}${Fmt.money(income, 2)}", fontSize = 14.sp, color = sem.textSecondary)
         }
         Spacer(Modifier.width(3.dp))
         Icon(
             if (collapsed) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess,
-            null, tint = sem.textTertiary, modifier = Modifier.size(15.dp),
+            null, tint = sem.textSecondary, modifier = Modifier.size(16.dp),
         )
     }
 }

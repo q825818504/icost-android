@@ -11,8 +11,8 @@ android {
         applicationId = "com.icost.android"
         minSdk = 26
         targetSdk = 34
-        versionCode = 47030
-        versionName = "4.7.3-android"
+        versionCode = 47040
+        versionName = "4.7.4-android"
     }
 
     signingConfigs {

@@ -101,8 +101,8 @@ fun AssetsScreen(
                         modifier = Modifier.size(19.dp))
                 }
                 Spacer(Modifier.width(10.dp))
-                Text("资产", fontSize = 28.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.5).sp)
+                Text("资产", fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.6).sp)
                 Spacer(Modifier.weight(1f))
                 IosAvatar(30) { onOpenAccounts() }
             }
@@ -116,7 +116,7 @@ fun AssetsScreen(
                     .padding(16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("净资产", fontSize = 12.sp, color = sem.textSecondary)
+                    Text("净资产", fontSize = 17.sp, color = sem.textSecondary)
                     Spacer(Modifier.width(5.dp))
                     Icon(
                         if (hideAmount) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
@@ -127,19 +127,19 @@ fun AssetsScreen(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     amount(totalAsset - totalDebt),
-                    fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp,
+                    fontSize = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.4).sp,
                 )
                 Spacer(Modifier.height(8.dp))
                 Row {
-                    Text("总资产", fontSize = 12.sp, color = sem.textSecondary)
-                    Spacer(Modifier.width(4.dp))
-                    Text(amount(totalAsset), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                    Spacer(Modifier.width(16.dp))
-                    Text("总负债", fontSize = 12.sp, color = sem.textSecondary)
-                    Spacer(Modifier.width(4.dp))
+                    Text("总资产", fontSize = 17.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(5.dp))
+                    Text(amount(totalAsset), fontSize = 17.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(18.dp))
+                    Text("总负债", fontSize = 17.sp, color = sem.textSecondary)
+                    Spacer(Modifier.width(5.dp))
                     Text(
-                        amount(totalDebt), fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                        color = if (totalDebt > 0) sem.expense else sem.textPrimary,
+                        amount(totalDebt), fontSize = 17.sp,
+                        color = sem.textSecondary,
                     )
                 }
             }
@@ -209,9 +209,9 @@ private fun GroupHeader(title: String, trailing: String, expanded: Boolean, onCl
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
-        Text(trailing, fontSize = 11.sp, color = sem.textSecondary)
+        Text(trailing, fontSize = 15.sp, color = sem.textSecondary)
         Spacer(Modifier.width(2.dp))
         Icon(Icons.Outlined.KeyboardArrowDown, null, tint = sem.textTertiary,
             modifier = Modifier.size(15.dp))
@@ -240,9 +240,9 @@ private fun AccountCard(
             IosCircleIcon(IconLib.forKey(a.iconKey), color, 38)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(a.name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(a.name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 if (a.bank.isNotBlank()) {
-                    Text(a.bank, fontSize = 11.sp, color = sem.textSecondary)
+                    Text(a.bank, fontSize = 15.sp, color = sem.textSecondary)
                 }
                 val line3 = when {
                     sub3.isNotBlank() -> sub3
@@ -250,19 +250,19 @@ private fun AccountCard(
                     else -> a.type.label
                 }
                 if (line3.isNotBlank()) {
-                    Text(line3, fontSize = 10.5.sp, color = sem.textSecondary)
+                    Text(line3, fontSize = 14.sp, color = sem.textSecondary)
                 }
             }
             Text(
                 amountText,
-                fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                fontSize = 20.sp, fontWeight = FontWeight.Medium,
                 color = if (a.balance < 0) sem.textPrimary else sem.textPrimary,
             )
         }
         if (footer.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Text(footer, fontSize = 10.5.sp, color = sem.textSecondary)
+                Text(footer, fontSize = 14.sp, color = sem.textSecondary)
             }
         }
     }
