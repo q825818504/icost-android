@@ -73,7 +73,7 @@ fun BillRow(
         if (bill.type == RecordType.TRANSFER) {
             IconBadge(IconLib.forKey("account_saving"), sem.transfer, 38, content = null)
         } else if (cat != null) {
-            CategoryBadge(cat.iconKey, cat.colorHex, 38)
+            CategoryBadge(cat.iconKey, cat.colorHex, 40, useOriginalColor = cat.isColorIcon)
         } else {
             IconBadge(IconLib.forKey("other_more"), color, 38, content = null)
         }

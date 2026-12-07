@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Button
@@ -77,6 +78,7 @@ fun SettingsScreen(
     onClose: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenIcons: () -> Unit = {},
 ) {
     val sem = LocalIcoColors.current
     var showCurrency by remember { mutableStateOf(false) }
@@ -109,6 +111,20 @@ fun SettingsScreen(
 
             SectionTitle("外观")
             IcoCard {
+                Row(
+                    Modifier.fillMaxWidth().clickable { onOpenIcons() }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Icon(
+                        Icons.Outlined.Palette, null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(19.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text("原版图标库", fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text("760 个 · 免费", fontSize = 12.sp, color = sem.textSecondary)
+                }
+                ThinDivider()
                 Text("主题色", fontSize = 12.sp, color = sem.textSecondary)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {

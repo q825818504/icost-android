@@ -71,6 +71,7 @@ import com.icost.android.ui.mine.MineHubScreen
 import com.icost.android.ui.record.RecordScreen
 import com.icost.android.ui.savings.SavingsScreen
 import com.icost.android.ui.settings.AboutScreen
+import com.icost.android.ui.settings.IconGalleryScreen
 import com.icost.android.ui.settings.ExportScreen
 import com.icost.android.ui.settings.SettingsScreen
 import com.icost.android.ui.stats.StatsScreen
@@ -90,6 +91,7 @@ sealed interface Layer {
     object Settings : Layer
     object Export : Layer
     object About : Layer
+    object IconGallery : Layer
 }
 
 private val mainTabs = listOf(
@@ -187,9 +189,11 @@ fun AppRoot(vm: AppVm) {
             onClose = { layer = null },
             onOpenExport = { layer = Layer.Export },
             onOpenAbout = { layer = Layer.About },
+            onOpenIcons = { layer = Layer.IconGallery },
         )
         Layer.Export -> ExportScreen(vm, onClose = { layer = Layer.Settings })
         Layer.About -> AboutScreen(vm, onClose = { layer = Layer.Settings })
+        Layer.IconGallery -> IconGalleryScreen(onClose = { layer = Layer.Settings })
     }
 }
 

@@ -105,18 +105,41 @@ fun EmojiBadge(emoji: String, color: Color, size: Int = 40) {
     }
 }
 
-/** 分类图标：自动判断是 emoji 还是线性图标 */
+/** 分类图标：原版彩色图标（Assets.car 提取）优先，否则用线性图标 */
 @Composable
 fun CategoryBadge(
     iconKey: String,
     colorHex: String,
     size: Int = 40,
     emoji: String? = null,
+    useOriginalColor: Boolean = false,
 ) {
     val color = runCatching { Color(android.graphics.Color.parseColor(colorHex)) }
         .getOrDefault(Color(0xFFFF8C42))
-    if (emoji != null) EmojiBadge(emoji, color, size)
-    else IconBadge(IconLib.forKey(iconKey), color, size)
+    if (emoji != null) {
+        EmojiBadge(emoji, color, size)
+        return
+    }
+    if (useOriginalColor) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val bmp = androidx.compose.runtime.remember(iconKey) {
+            com.icost.android.ui.IconStore.bitmapByName(ctx, iconKey)
+        }
+        if (bmp != null) {
+            Box(
+                modifier = Modifier.size(size.dp).clip(CircleShape)
+                    .background(color.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.foundation.Image(
+                    bitmap = bmp, contentDescription = null,
+                    modifier = Modifier.size((size * 0.72).dp),
+                )
+            }
+            return
+        }
+    }
+    IconBadge(IconLib.forKey(iconKey), color, size, content = null)
 }
 
 /** 空状态 */

@@ -174,7 +174,7 @@ fun RecurringScreen(vm: AppVm, onClose: () -> Unit) {
                     Modifier.fillMaxWidth().padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CategoryBadge(cat?.iconKey ?: "other_more", cat?.colorHex ?: "#FF8C42", 36)
+                    CategoryBadge(cat?.iconKey ?: "other_more", cat?.colorHex ?: "#FF8C42", 36, useOriginalColor = cat?.isColorIcon == true)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
