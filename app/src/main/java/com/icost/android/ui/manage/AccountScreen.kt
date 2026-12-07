@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,39 +89,86 @@ fun AccountScreen(vm: AppVm, onClose: () -> Unit) {
         },
     ) { pad ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(pad).padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = PaddingValues(bottom = 90.dp),
         ) {
+            // 汇总
             item {
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 10.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(14.dp),
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(LocalIcoColors.current.cardBg)
+                        .padding(16.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("总资产", fontSize = 11.sp, color = LocalIcoColors.current.textSecondary)
-                        Text(Fmt.money(assetAcc.sumOf { it.balance }, 2, symbol), fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold)
+                        Text("总资产", fontSize = 15.sp, color = LocalIcoColors.current.textSecondary)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            Fmt.money(assetAcc.sumOf { it.balance }, 2, symbol),
+                            fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                        )
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("总负债", fontSize = 11.sp, color = LocalIcoColors.current.textSecondary)
-                        Text(Fmt.money(kotlin.math.abs(debtAcc.sumOf { it.balance }), 2, symbol),
-                            fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                            color = LocalIcoColors.current.expense)
+                        Text("总负债", fontSize = 15.sp, color = LocalIcoColors.current.textSecondary)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            Fmt.money(kotlin.math.abs(debtAcc.sumOf { it.balance }), 2, symbol),
+                            fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                            color = LocalIcoColors.current.expense,
+                        )
                     }
                 }
             }
+            // 资产账户（一整张卡片 + 分隔线）
             if (assetAcc.isNotEmpty()) {
-                item { SectionTitle("资产账户") }
-                items(assetAcc, key = { "a" + it.id }) { a ->
-                    AccountRow(a) { editing = a }
+                item { AccGroupTitle("资产账户", "余额: " + Fmt.money(assetAcc.sumOf { it.balance }, 2, symbol)) }
+                item {
+                    Column(
+                        Modifier.padding(horizontal = 16.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(LocalIcoColors.current.cardBg),
+                    ) {
+                        assetAcc.forEachIndexed { i, a ->
+                            AccountRow(a) { editing = a }
+                            if (i < assetAcc.size - 1) {
+                                Box(
+                                    Modifier.fillMaxWidth().padding(start = 62.dp)
+                                        .height(0.6.dp)
+                                        .background(LocalIcoColors.current.divider)
+                                )
+                            }
+                        }
+                    }
                 }
             }
+            // 信用与负债
             if (debtAcc.isNotEmpty()) {
-                item { SectionTitle("信用与负债") }
-                items(debtAcc, key = { "d" + it.id }) { a ->
-                    AccountRow(a) { editing = a }
+                item {
+                    AccGroupTitle(
+                        "信用与负债",
+                        "欠款: " + Fmt.money(kotlin.math.abs(debtAcc.sumOf { it.balance }), 2, symbol),
+                    )
+                }
+                item {
+                    Column(
+                        Modifier.padding(horizontal = 16.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(LocalIcoColors.current.cardBg),
+                    ) {
+                        debtAcc.forEachIndexed { i, a ->
+                            AccountRow(a) { editing = a }
+                            if (i < debtAcc.size - 1) {
+                                Box(
+                                    Modifier.fillMaxWidth().padding(start = 62.dp)
+                                        .height(0.6.dp)
+                                        .background(LocalIcoColors.current.divider)
+                                )
+                            }
+                        }
+                    }
                 }
             }
             item { Spacer(Modifier.height(80.dp)) }
@@ -176,30 +224,51 @@ fun AccountScreen(vm: AppVm, onClose: () -> Unit) {
 
 @Composable
 private fun AccountRow(a: Account, onClick: () -> Unit) {
+    val sem = LocalIcoColors.current
+    val color = com.icost.android.ui.theme.IcoPalette.of(a.colorHex)
     Row(
-        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CategoryBadge(a.iconKey, a.colorHex, 40)
-        Spacer(Modifier.width(11.dp))
+        com.icost.android.ui.components.IosCircleIcon(
+            IconLib.forKey(a.iconKey), color, 40,
+        )
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(a.name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Text(
-                buildString {
-                    append(a.type.label)
-                    if (a.bank.isNotBlank()) { append(" · "); append(a.bank) }
-                    if (a.type == AccountType.CREDIT && a.creditLimit > 0) {
-                        append(" · 额度 "); append(Fmt.money(a.creditLimit, 0))
-                    }
-                },
-                fontSize = 11.sp, color = LocalIcoColors.current.textSecondary, maxLines = 1,
+                a.name, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                color = sem.textPrimary, maxLines = 1,
+            )
+            if (a.bank.isNotBlank() && a.bank != a.name) {
+                Text(a.bank, fontSize = 15.sp, color = sem.textSecondary, maxLines = 1)
+            }
+            Text(
+                if (a.creditLimit > 0) a.type.label + " · 额度 " + Fmt.money(a.creditLimit, 0)
+                else a.type.label,
+                fontSize = 14.sp, color = sem.textSecondary, maxLines = 1,
             )
         }
+        Spacer(Modifier.width(10.dp))
         Text(
             Fmt.money(a.balance, 2),
-            fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-            color = if (a.balance < 0) LocalIcoColors.current.expense else MaterialTheme.colorScheme.onSurface,
+            fontSize = 20.sp, fontWeight = FontWeight.Medium,
+            color = if (a.balance < 0) sem.expense else sem.textPrimary,
         )
+    }
+}
+
+/** 分组标题：左 18sp Bold，右 15sp 灰 */
+@Composable
+private fun AccGroupTitle(title: String, trailing: String) {
+    val sem = LocalIcoColors.current
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = sem.textPrimary)
+        Spacer(Modifier.weight(1f))
+        Text(trailing, fontSize = 15.sp, color = sem.textSecondary)
     }
 }
 
